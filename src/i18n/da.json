@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 af %2",
   "%Ln errors": {
     "one": "%Ln fejl",
     "other": "%Ln fejl"
@@ -20,6 +21,7 @@
   "Error on line %1": "Fejl på linje %1",
   "Expected type": "Forventet type",
   "F1 for shortcuts": "F1 viser genveje",
+  "Find": "Find",
   "Finish a symbol, or indent": "Afslut et symbol, eller ryk ind",
   "Go to the buttons, when there are any": "Gå til knapperne, når der er nogen",
   "Goals": "Mål",
@@ -33,8 +35,10 @@
   "Load the file": "Hent filen",
   "Messages": "Beskeder",
   "Next message": "Næste besked",
+  "Next or previous match": "Næste eller forrige match",
   "No errors": "Ingen fejl",
   "No goals left here.": "Ingen mål tilbage her.",
+  "No matches": "Ingen match",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN peger på et program, der ikke findes. Ret den, eller fjern den, så Omaproof selv leder efter Lean, og åbn Omaproof igen.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Omaproof lukkede, før denne tekst blev gemt, og kladdefilen indeholder en anden version. Intet gemmes, før du vælger en.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Omaproof skal bruge Lean 4 til at tjekke beviser. Kør dette i en terminal for at installere elan, Leans versionsstyring. Lean selv fylder nogle gigabyte.",
@@ -62,6 +66,8 @@
   "Try again": "Prøv igen",
   "Type symbols by name: %1": "Skriv symboler ved navn: %1",
   "Undo": "Fortryd",
+  "Use this": "Brug dette",
+  "Use what Lean suggests": "Brug det, Lean foreslår",
   "Warning on line %1": "Advarsel på linje %1",
   "Write →, ∀ and ∧ by name": "Skriv →, ∀ og ∧ ved navn",
   "Your text is safe. Lean couldn't be started:": "Din tekst er i sikkerhed. Lean kunne ikke startes:",

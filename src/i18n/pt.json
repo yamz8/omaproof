@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 de %2",
   "%Ln errors": {
     "one": "%Ln erro",
     "many": "%Ln de erros",
@@ -23,6 +24,7 @@
   "Error on line %1": "Erro na linha %1",
   "Expected type": "Tipo esperado",
   "F1 for shortcuts": "F1 para ver os atalhos",
+  "Find": "Localizar",
   "Finish a symbol, or indent": "Completar um símbolo ou aumentar a indentação",
   "Go to the buttons, when there are any": "Ir para os botões, quando existirem",
   "Goals": "Objetivos",
@@ -36,8 +38,10 @@
   "Load the file": "Carregar o ficheiro",
   "Messages": "Mensagens",
   "Next message": "Mensagem seguinte",
+  "Next or previous match": "Resultado seguinte ou anterior",
   "No errors": "Sem erros",
   "No goals left here.": "Não restam objetivos aqui.",
+  "No matches": "Nenhum resultado",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN indica um programa que não existe. Corrija a variável, ou remova-a para que o Omaproof procure o Lean, e volte a abrir o Omaproof.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "O Omaproof fechou antes de este texto ser guardado, e o ficheiro de rascunho contém outra versão. Nada será guardado até escolher uma.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "O Omaproof precisa do Lean 4 para verificar demonstrações. Execute isto num terminal para instalar o elan, o gestor de versões do Lean. O Lean em si ocupa alguns gigabytes.",
@@ -65,6 +69,8 @@
   "Try again": "Tentar novamente",
   "Type symbols by name: %1": "Escreva os símbolos pelo nome: %1",
   "Undo": "Anular",
+  "Use this": "Usar isto",
+  "Use what Lean suggests": "Usar a sugestão do Lean",
   "Warning on line %1": "Aviso na linha %1",
   "Write →, ∀ and ∧ by name": "Escrever →, ∀ e ∧ pelo nome",
   "Your text is safe. Lean couldn't be started:": "O seu texto está seguro. Não foi possível iniciar o Lean:",

@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 no %2",
   "%Ln errors": {
     "zero": "%Ln kļūdu",
     "one": "%Ln kļūda",
@@ -23,6 +24,7 @@
   "Error on line %1": "Kļūda %1. rindā",
   "Expected type": "Sagaidāmais tips",
   "F1 for shortcuts": "F1 – īsinājumtaustiņi",
+  "Find": "Meklēt",
   "Finish a symbol, or indent": "Pabeigt simbolu vai palielināt atkāpi",
   "Go to the buttons, when there are any": "Pāriet uz pogām, ja tādas ir",
   "Goals": "Mērķi",
@@ -36,8 +38,10 @@
   "Load the file": "Ielādēt failu",
   "Messages": "Ziņojumi",
   "Next message": "Nākamais ziņojums",
+  "Next or previous match": "Nākamā vai iepriekšējā atbilstība",
   "No errors": "Kļūdu nav",
   "No goals left here.": "Šeit mērķu vairs nav.",
+  "No matches": "Nav atbilstību",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN norāda uz programmu, kas neeksistē. Izlabojiet vērtību vai noņemiet mainīgo, lai Omaproof pats sameklētu Lean, un atveriet Omaproof vēlreiz.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Omaproof aizvērās, pirms šis teksts tika saglabāts, un melnraksta failā ir cita versija. Kamēr neizvēlēsieties vienu no tām, nekas netiek saglabāts.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Lai pārbaudītu pierādījumus, Omaproof ir nepieciešams Lean 4. Izpildiet šo terminālī, lai instalētu elan – Lean versiju pārvaldnieku. Pats Lean aizņem dažus gigabaitus.",
@@ -65,6 +69,8 @@
   "Try again": "Mēģināt vēlreiz",
   "Type symbols by name: %1": "Rakstiet simbolus pēc nosaukuma: %1",
   "Undo": "Atsaukt",
+  "Use this": "Lietot šo",
+  "Use what Lean suggests": "Lietot Lean ieteikumu",
   "Warning on line %1": "Brīdinājums %1. rindā",
   "Write →, ∀ and ∧ by name": "Rakstīt →, ∀ un ∧ pēc nosaukuma",
   "Your text is safe. Lean couldn't be started:": "Jūsu teksts ir drošībā. Lean neizdevās palaist:",

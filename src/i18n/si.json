@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%2න් %1",
   "%Ln errors": {
     "one": "දෝෂ %Ln",
     "other": "දෝෂ %Ln"
@@ -20,6 +21,7 @@
   "Error on line %1": "%1 පේළියේ දෝෂයක්",
   "Expected type": "අපේක්ෂිත වර්ගය",
   "F1 for shortcuts": "කෙටිමං සඳහා F1",
+  "Find": "සොයන්න",
   "Finish a symbol, or indent": "සංකේතයක් සම්පූර්ණ කරන්න, නැතහොත් එබුම වැඩි කරන්න",
   "Go to the buttons, when there are any": "බොත්තම් ඇති විට ඒවාට යන්න",
   "Goals": "ඉලක්ක",
@@ -33,8 +35,10 @@
   "Load the file": "ගොනුව පූරණය කරන්න",
   "Messages": "පණිවිඩ",
   "Next message": "ඊළඟ පණිවිඩය",
+  "Next or previous match": "ඊළඟ හෝ පෙර ගැළපීම",
   "No errors": "දෝෂ නැත",
   "No goals left here.": "මෙහි තවත් ඉලක්ක නැත.",
+  "No matches": "ගැළපීම් නැත",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN හි ඇත්තේ නොපවතින වැඩසටහනක නමකි. එය නිවැරදි කරන්න, නැතහොත් Omaproof විසින්ම Lean සෙවීමට එය ඉවත් කරන්න, ඉන්පසු Omaproof යළි විවෘත කරන්න.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "මෙම පෙළ සුරැකීමට පෙර Omaproof වැසී ගිය අතර, කටු සටහන් ගොනුවේ වෙනත් අනුවාදයක් ඇත. ඔබ එකක් තෝරන තුරු කිසිවක් සුරැකෙන්නේ නැත.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "සාධන පරීක්ෂා කිරීමට Omaproof හට Lean 4 අවශ්‍යයි. Lean හි අනුවාද කළමනාකරු වන elan ස්ථාපනය කිරීමට මෙය ටර්මිනලයක ධාවනය කරන්න. Lean සඳහාම ගිගාබයිට් කිහිපයක් වැය වේ.",
@@ -62,6 +66,8 @@
   "Try again": "යළි උත්සාහ කරන්න",
   "Type symbols by name: %1": "සංකේත නමින් ලියන්න: %1",
   "Undo": "පෙරසේ කරන්න",
+  "Use this": "මෙය යොදන්න",
+  "Use what Lean suggests": "Lean යෝජනාව යොදන්න",
   "Warning on line %1": "%1 පේළියේ අනතුරු ඇඟවීමක්",
   "Write →, ∀ and ∧ by name": "→, ∀ සහ ∧ නමින් ලියන්න",
   "Your text is safe. Lean couldn't be started:": "ඔබේ පෙළ සුරක්ෂිතයි. Lean ආරම්භ කළ නොහැකි විය:",

@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 von %2",
   "%Ln errors": {
     "one": "%Ln Fehler",
     "other": "%Ln Fehler"
@@ -20,6 +21,7 @@
   "Error on line %1": "Fehler in Zeile %1",
   "Expected type": "Erwarteter Typ",
   "F1 for shortcuts": "F1 für Tastenkürzel",
+  "Find": "Suchen",
   "Finish a symbol, or indent": "Symbol vervollständigen oder einrücken",
   "Go to the buttons, when there are any": "Zu den Schaltflächen, falls vorhanden",
   "Goals": "Ziele",
@@ -33,8 +35,10 @@
   "Load the file": "Datei laden",
   "Messages": "Meldungen",
   "Next message": "Nächste Meldung",
+  "Next or previous match": "Nächster oder vorheriger Treffer",
   "No errors": "Keine Fehler",
   "No goals left here.": "Hier sind keine Ziele mehr offen.",
+  "No matches": "Keine Treffer",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN verweist auf ein Programm, das nicht existiert. Korrigieren Sie die Variable oder entfernen Sie sie, damit Omaproof selbst nach Lean sucht, und öffnen Sie Omaproof erneut.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Omaproof wurde geschlossen, bevor dieser Text gespeichert war, und die Notizdatei enthält eine andere Version. Es wird nichts gespeichert, bis Sie eine auswählen.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Omaproof braucht Lean 4, um Beweise zu prüfen. Führen Sie dies in einem Terminal aus, um elan, die Versionsverwaltung von Lean, zu installieren. Lean selbst belegt einige Gigabyte.",
@@ -62,6 +66,8 @@
   "Try again": "Erneut versuchen",
   "Type symbols by name: %1": "Symbole über ihren Namen eingeben: %1",
   "Undo": "Rückgängig",
+  "Use this": "Übernehmen",
+  "Use what Lean suggests": "Vorschlag von Lean übernehmen",
   "Warning on line %1": "Warnung in Zeile %1",
   "Write →, ∀ and ∧ by name": "→, ∀ und ∧ über den Namen eingeben",
   "Your text is safe. Lean couldn't be started:": "Ihr Text ist sicher. Lean konnte nicht gestartet werden:",

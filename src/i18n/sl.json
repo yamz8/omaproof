@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 od %2",
   "%Ln errors": {
     "one": "%Ln napaka",
     "two": "%Ln napaki",
@@ -26,6 +27,7 @@
   "Error on line %1": "Napaka v vrstici %1",
   "Expected type": "Pričakovani tip",
   "F1 for shortcuts": "F1 za bližnjice",
+  "Find": "Najdi",
   "Finish a symbol, or indent": "Dokončaj simbol ali povečaj zamik",
   "Go to the buttons, when there are any": "Pojdi na gumbe, kadar so na voljo",
   "Goals": "Cilji",
@@ -39,8 +41,10 @@
   "Load the file": "Naloži datoteko",
   "Messages": "Sporočila",
   "Next message": "Naslednje sporočilo",
+  "Next or previous match": "Naslednji ali prejšnji zadetek",
   "No errors": "Ni napak",
   "No goals left here.": "Tu ni več ciljev.",
+  "No matches": "Ni zadetkov",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN kaže na program, ki ne obstaja. Popravite vrednost ali odstranite spremenljivko, da bo Omaproof sam poiskal Lean, nato znova odprite Omaproof.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Omaproof se je zaprl, preden je bilo to besedilo shranjeno, v datoteki z zapiski pa je druga različica. Dokler ne izberete ene od njiju, se nič ne shrani.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Omaproof za preverjanje dokazov potrebuje Lean 4. Zaženite to v terminalu, da namestite elan, upravitelja različic za Lean. Sam Lean zasede nekaj gigabajtov.",
@@ -68,6 +72,8 @@
   "Try again": "Poskusi znova",
   "Type symbols by name: %1": "Vnašajte simbole po imenu: %1",
   "Undo": "Razveljavi",
+  "Use this": "Uporabi to",
+  "Use what Lean suggests": "Uporabi predlog Leana",
   "Warning on line %1": "Opozorilo v vrstici %1",
   "Write →, ∀ and ∧ by name": "Vnesi →, ∀ in ∧ po imenu",
   "Your text is safe. Lean couldn't be started:": "Vaše besedilo je na varnem. Leana ni bilo mogoče zagnati:",

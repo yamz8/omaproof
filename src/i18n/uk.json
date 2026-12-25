@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 із %2",
   "%Ln errors": {
     "one": "%Ln помилка",
     "few": "%Ln помилки",
@@ -26,6 +27,7 @@
   "Error on line %1": "Помилка в рядку %1",
   "Expected type": "Очікуваний тип",
   "F1 for shortcuts": "F1 — клавіатурні скорочення",
+  "Find": "Знайти",
   "Finish a symbol, or indent": "Завершити символ або збільшити відступ",
   "Go to the buttons, when there are any": "Перейти до кнопок, якщо вони є",
   "Goals": "Цілі",
@@ -39,8 +41,10 @@
   "Load the file": "Завантажити файл",
   "Messages": "Повідомлення",
   "Next message": "Наступне повідомлення",
+  "Next or previous match": "Наступний або попередній збіг",
   "No errors": "Немає помилок",
   "No goals left here.": "Тут цілей не залишилося.",
+  "No matches": "Немає збігів",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN вказує на програму, якої не існує. Виправте значення або видаліть змінну, щоб Omaproof сам знайшов Lean, і відкрийте Omaproof знову.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Omaproof закрився до того, як цей текст було збережено, а у файлі чернетки інша версія. Нічого не зберігається, доки ви не виберете одну з них.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Для перевірки доведень Omaproof потребує Lean 4. Виконайте цю команду в терміналі, щоб установити elan — менеджер версій Lean. Сам Lean займає кілька гігабайтів.",
@@ -68,6 +72,8 @@
   "Try again": "Спробувати знову",
   "Type symbols by name: %1": "Вводьте символи за назвою: %1",
   "Undo": "Скасувати",
+  "Use this": "Застосувати",
+  "Use what Lean suggests": "Застосувати пропозицію Lean",
   "Warning on line %1": "Попередження в рядку %1",
   "Write →, ∀ and ∧ by name": "Вводити →, ∀ і ∧ за назвою",
   "Your text is safe. Lean couldn't be started:": "Ваш текст у безпеці. Не вдалося запустити Lean:",

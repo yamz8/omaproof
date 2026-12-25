@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 de %2",
   "%Ln errors": {
     "one": "%Ln error",
     "many": "%Ln d'errors",
@@ -23,6 +24,7 @@
   "Error on line %1": "Error a la línia %1",
   "Expected type": "Tipus esperat",
   "F1 for shortcuts": "F1 per veure les dreceres",
+  "Find": "Cerca",
   "Finish a symbol, or indent": "Completa un símbol o augmenta el sagnat",
   "Go to the buttons, when there are any": "Vés als botons, quan n'hi hagi",
   "Goals": "Objectius",
@@ -36,8 +38,10 @@
   "Load the file": "Carrega el fitxer",
   "Messages": "Missatges",
   "Next message": "Missatge següent",
+  "Next or previous match": "Coincidència següent o anterior",
   "No errors": "Cap error",
   "No goals left here.": "Aquí no queda cap objectiu.",
+  "No matches": "Cap coincidència",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN indica un programa que no existeix. Corregiu la variable, o elimineu-la perquè l'Omaproof busqui el Lean, i torneu a obrir l'Omaproof.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "L'Omaproof es va tancar abans de desar aquest text, i el fitxer d'esborrany conté una altra versió. No es desarà res fins que en trieu una.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "L'Omaproof necessita el Lean 4 per comprovar demostracions. Executeu això en un terminal per instal·lar l'elan, el gestor de versions del Lean. El Lean mateix ocupa uns quants gigabytes.",
@@ -65,6 +69,8 @@
   "Try again": "Torna-ho a provar",
   "Type symbols by name: %1": "Escriviu els símbols pel nom: %1",
   "Undo": "Desfés",
+  "Use this": "Fes servir això",
+  "Use what Lean suggests": "Fes servir el que suggereix el Lean",
   "Warning on line %1": "Avís a la línia %1",
   "Write →, ∀ and ∧ by name": "Escriu →, ∀ i ∧ pel nom",
   "Your text is safe. Lean couldn't be started:": "El vostre text està segur. No s'ha pogut iniciar el Lean:",

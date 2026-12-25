@@ -47,6 +47,8 @@ ApplicationWindow {
         proof.showMessage(row)
     }
 
+    function useSuggestion(row, suggestion) { editor.goTo(backend.useSuggestion(row, suggestion)) }
+
     // Buttons go once their problem does, and the keyboard goes back.
     onLeanRunsChanged: if (leanRuns) editor.code.forceActiveFocus()
     Connections {
@@ -65,7 +67,11 @@ ApplicationWindow {
     Shortcut { sequence: "F8"; onActivated: win.goToMessage(1) }
     Shortcut { sequence: "Shift+F8"; onActivated: win.goToMessage(-1) }
     Shortcut { sequence: "F6"; onActivated: win.focusButtons() }
-    Shortcut { sequence: "Escape"; enabled: !editor.code.activeFocus && !help.visible; onActivated: editor.code.forceActiveFocus() }
+    Shortcut { sequence: "Escape"; enabled: (find.visible || !editor.code.activeFocus) && !help.visible; onActivated: find.close() }
+    Shortcut { sequence: "Ctrl+F"; onActivated: find.open() }
+    Shortcut { sequence: "F3"; onActivated: find.visible ? find.step(1) : find.open() }
+    Shortcut { sequence: "Shift+F3"; onActivated: find.visible ? find.step(-1) : find.open() }
+    Shortcut { sequence: "Ctrl+."; onActivated: win.useSuggestion(backend.suggestionOn(editor.currentLine), 0) }
     Shortcut { sequence: "Alt+Up"; onActivated: proof.scrollGoals(-1) }
     Shortcut { sequence: "Alt+Down"; onActivated: proof.scrollGoals(1) }
     Shortcut { sequence: "Ctrl+/"; onActivated: backend.toggleComment(editor.code.selectionStart, editor.code.selectionEnd) }
@@ -142,11 +148,22 @@ ApplicationWindow {
                 Layout.fillHeight: true
                 spacing: 0
 
-                EditorPane {
-                    id: editor
+                ColumnLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.preferredWidth: 58
+                    spacing: 0
+                    FindBar {
+                        id: find
+                        objectName: "findBar"
+                        Layout.fillWidth: true
+                        code: editor.code
+                    }
+                    EditorPane {
+                        id: editor
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                    }
                 }
                 Rectangle {
                     Layout.preferredWidth: 1
@@ -165,6 +182,7 @@ ApplicationWindow {
                         visible: win.leanRuns
                         currentLine: editor.currentLine
                         onMessageChosen: position => editor.goTo(position)
+                        onSuggestionChosen: (row, suggestion) => win.useSuggestion(row, suggestion)
                         onTyped: text => editor.typeText(text)
                         onClicked: editor.code.forceActiveFocus()
                     }

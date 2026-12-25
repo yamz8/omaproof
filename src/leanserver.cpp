@@ -103,6 +103,7 @@ void LeanServer::stop(bool wait) {
     m_buffer.clear();
     m_errors.clear();
     m_initializeId = m_goalId = m_termId = -1;
+    m_suggestionIds.clear();
 }
 
 void LeanServer::setState(State state, const QString &detail) {
@@ -123,6 +124,8 @@ void LeanServer::setProgress(bool busy, bool crashed) {
 
 void LeanServer::newVersion() {
     ++m_version;
+    m_suggestionIds.clear();
+    m_asked.clear();
     m_fatal = m_explained = false;
 }
 
@@ -155,6 +158,47 @@ void LeanServer::requestGoals(int line, int column) {
     m_wantsGoals = true;
     if (m_state == State::Ready)
         askGoals();
+}
+
+// The message says it in words; the exact edit, which may replace more than the
+// message marks, is what Lean's code actions carry.
+void LeanServer::askSuggestions(const QList<Diagnostic> &diagnostics) {
+    for (const Diagnostic &d : diagnostics) {
+        const QString key = QString("%1:%2:%3").arg(d.startLine).arg(d.startColumn).arg(d.text);
+        if (!d.text.contains("Try this") || m_asked.contains(key))
+            continue;
+        m_asked << key;
+        const int id = request("textDocument/codeAction", {
+            {"textDocument", QJsonObject{{"uri", m_uri}}},
+            {"range", QJsonObject{{"start", QJsonObject{{"line", d.startLine}, {"character", d.startColumn}}},
+                                  {"end", QJsonObject{{"line", d.endLine}, {"character", d.endColumn}}}}},
+            {"context", QJsonObject{{"diagnostics", QJsonArray{}}}},
+        });
+        m_suggestionIds.insert(id, {d.startLine, d.startColumn});
+    }
+}
+
+void LeanServer::readSuggestions(int line, int column, const QJsonArray &actions) {
+    QList<Suggestion> suggestions;
+    for (const QJsonValue &action : actions) {
+        if (!action.toObject().value("title").toString().startsWith("Try this"))
+            continue;
+        const QJsonArray changes = action.toObject().value("edit").toObject().value("documentChanges").toArray();
+        const QJsonArray edits = changes.first().toObject().value("edits").toArray();
+        if (changes.size() != 1 || edits.size() != 1
+            || changes.first().toObject().value("textDocument").toObject().value("uri").toString() != m_uri)
+            continue;
+        const QJsonObject edit = edits.first().toObject(), range = edit.value("range").toObject();
+        const QJsonObject start = range.value("start").toObject(), end = range.value("end").toObject();
+        const Suggestion suggestion{start.value("line").toInt(), start.value("character").toInt(),
+                                    end.value("line").toInt(), end.value("character").toInt(),
+                                    edit.value("newText").toString()};
+        // A message nearby has its own.
+        if (suggestion.startLine == line && suggestion.startColumn == column)
+            suggestions << suggestion;
+    }
+    if (!suggestions.isEmpty())
+        emit suggested(line, column, suggestions);
 }
 
 void LeanServer::cancelGoals() {
@@ -246,6 +290,9 @@ void LeanServer::handle(const QJsonObject &message) {
             openDocument();
             if (m_wantsGoals)
                 askGoals();
+        } else if (m_suggestionIds.contains(id)) {
+            const auto [line, column] = m_suggestionIds.take(id);
+            readSuggestions(line, column, message.value("result").toArray());
         } else if (id == m_goalId || id == m_termId) {
             (id == m_goalId ? m_goalId : m_termId) = -1;
             // The text changed, or Lean started over (an edited import),
@@ -291,6 +338,7 @@ void LeanServer::handle(const QJsonObject &message) {
             m_explained = m_explained || diagnostics.last().severity == 1;
         }
         emit diagnosticsChanged(diagnostics);
+        askSuggestions(diagnostics);
         if (m_crashed && m_explained)
             setProgress(false, false);
     } else if (method == "$/lean/fileProgress") {

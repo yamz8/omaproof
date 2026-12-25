@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1/%2",
   "%Ln errors": {
     "one": "%Ln viga",
     "other": "%Ln viga"
@@ -20,6 +21,7 @@
   "Error on line %1": "Viga real %1",
   "Expected type": "Oodatav tüüp",
   "F1 for shortcuts": "F1 näitab kiirklahve",
+  "Find": "Otsi",
   "Finish a symbol, or indent": "Lõpeta sümbol või suurenda taanet",
   "Go to the buttons, when there are any": "Mine nuppude juurde, kui neid on",
   "Goals": "Eesmärgid",
@@ -33,8 +35,10 @@
   "Load the file": "Laadi fail",
   "Messages": "Teated",
   "Next message": "Järgmine teade",
+  "Next or previous match": "Järgmine või eelmine vaste",
   "No errors": "Vigu pole",
   "No goals left here.": "Siin pole enam eesmärke.",
+  "No matches": "Vasteid pole",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN viitab programmile, mida pole olemas. Paranda väärtus või eemalda muutuja, et Omaproof otsiks Leani ise, ja ava Omaproof uuesti.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Omaproof sulgus enne, kui see tekst salvestati, ja mustandifailis on teine versioon. Midagi ei salvestata enne, kui valid neist ühe.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Omaproof vajab tõestuste kontrollimiseks programmi Lean 4. Käivita see käsk terminalis, et paigaldada Leani versioonihaldur elan. Lean ise võtab paar gigabaiti ruumi.",
@@ -62,6 +66,8 @@
   "Try again": "Proovi uuesti",
   "Type symbols by name: %1": "Sisesta sümboleid nime järgi: %1",
   "Undo": "Võta tagasi",
+  "Use this": "Kasuta seda",
+  "Use what Lean suggests": "Kasuta Leani soovitust",
   "Warning on line %1": "Hoiatus real %1",
   "Write →, ∀ and ∧ by name": "Sisesta →, ∀ ja ∧ nime järgi",
   "Your text is safe. Lean couldn't be started:": "Sinu tekst on alles. Leani ei saanud käivitada:",

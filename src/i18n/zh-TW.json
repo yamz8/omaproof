@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 / %2",
   "%Ln errors": {
     "other": "%Ln 個錯誤"
   },
@@ -17,6 +18,7 @@
   "Error on line %1": "第 %1 行有錯誤",
   "Expected type": "預期型別",
   "F1 for shortcuts": "按 F1 查看快捷鍵",
+  "Find": "尋找",
   "Finish a symbol, or indent": "完成符號輸入，或增加縮排",
   "Go to the buttons, when there are any": "前往按鈕（如果有）",
   "Goals": "目標",
@@ -30,8 +32,10 @@
   "Load the file": "載入檔案",
   "Messages": "訊息",
   "Next message": "下一則訊息",
+  "Next or previous match": "下一個或上一個相符項目",
   "No errors": "沒有錯誤",
   "No goals left here.": "這裡沒有剩餘的目標。",
+  "No matches": "沒有相符項目",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN 指定的程式不存在。請更正它，或取消設定讓 Omaproof 自行尋找 Lean，然後重新開啟 Omaproof。",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Omaproof 在儲存這段文字之前就關閉了，而草稿檔案中是另一個版本。在你選定其中一個之前，不會儲存任何內容。",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Omaproof 需要 Lean 4 來檢查證明。請在終端機中執行以下指令，安裝 Lean 的版本管理工具 elan。Lean 本身需要數 GB 的空間。",
@@ -59,6 +63,8 @@
   "Try again": "重試",
   "Type symbols by name: %1": "以名稱輸入符號：%1",
   "Undo": "復原",
+  "Use this": "使用此建議",
+  "Use what Lean suggests": "使用 Lean 的建議",
   "Warning on line %1": "第 %1 行有警告",
   "Write →, ∀ and ∧ by name": "以名稱輸入 →, ∀, ∧",
   "Your text is safe. Lean couldn't be started:": "你的文字安全無虞。無法啟動 Lean：",

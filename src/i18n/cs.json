@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 z %2",
   "%Ln errors": {
     "one": "%Ln chyba",
     "few": "%Ln chyby",
@@ -23,6 +24,7 @@
   "Error on line %1": "Chyba na řádku %1",
   "Expected type": "Očekávaný typ",
   "F1 for shortcuts": "F1 zobrazí zkratky",
+  "Find": "Najít",
   "Finish a symbol, or indent": "Dokončit symbol nebo odsadit",
   "Go to the buttons, when there are any": "Přejít na tlačítka, pokud tu nějaká jsou",
   "Goals": "Cíle",
@@ -36,8 +38,10 @@
   "Load the file": "Načíst soubor",
   "Messages": "Zprávy",
   "Next message": "Další zpráva",
+  "Next or previous match": "Další nebo předchozí shoda",
   "No errors": "Žádné chyby",
   "No goals left here.": "Tady už žádné cíle nezbývají.",
+  "No matches": "Žádné shody",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN odkazuje na program, který neexistuje. Opravte tuto proměnnou, nebo ji zrušte, aby Omaproof vyhledal Lean sám, a otevřete Omaproof znovu.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Omaproof se zavřel dřív, než se tento text uložil, a v souboru s poznámkami je jiná verze. Dokud jednu nevyberete, nic se neukládá.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Omaproof potřebuje ke kontrole důkazů Lean 4. Spusťte tento příkaz v terminálu a nainstalujte elan, správce verzí Leanu. Samotný Lean zabere několik gigabajtů.",
@@ -65,6 +69,8 @@
   "Try again": "Zkusit znovu",
   "Type symbols by name: %1": "Zadávejte symboly názvem: %1",
   "Undo": "Zpět",
+  "Use this": "Použít",
+  "Use what Lean suggests": "Použít návrh Leanu",
   "Warning on line %1": "Varování na řádku %1",
   "Write →, ∀ and ∧ by name": "Zadat →, ∀ a ∧ názvem",
   "Your text is safe. Lean couldn't be started:": "Váš text je v bezpečí. Lean se nepodařilo spustit:",

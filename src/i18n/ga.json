@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 as %2",
   "%Ln errors": {
     "one": "%Ln earráid",
     "two": "%Ln earráid",
@@ -29,6 +30,7 @@
   "Error on line %1": "Earráid ar líne %1",
   "Expected type": "Cineál a bhfuiltear ag súil leis",
   "F1 for shortcuts": "F1 le haghaidh aicearraí",
+  "Find": "Aimsigh",
   "Finish a symbol, or indent": "Críochnaigh siombail, nó eangaigh",
   "Go to the buttons, when there are any": "Téigh chuig na cnaipí, nuair atá cinn ann",
   "Goals": "Spriocanna",
@@ -42,8 +44,10 @@
   "Load the file": "Lódáil an comhad",
   "Messages": "Teachtaireachtaí",
   "Next message": "An chéad teachtaireacht eile",
+  "Next or previous match": "An toradh ar aghaidh nó siar",
   "No errors": "Gan earráidí",
   "No goals left here.": "Níl aon sprioc fágtha anseo.",
+  "No matches": "Gan torthaí",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "Tá OMAPROOF_LEAN ag tagairt do ríomhchlár nach bhfuil ann. Ceartaigh é, nó bain é chun ligean d'Omaproof Lean a lorg, agus oscail Omaproof arís.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Dúnadh Omaproof sular sábháladh an téacs seo, agus tá leagan eile sa dréachtchomhad. Ní shábhálfar aon rud go dtí go roghnóidh tú ceann acu.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Tá Lean 4 de dhíth ar Omaproof chun cruthúnais a sheiceáil. Rith é seo i dteirminéal chun elan, bainisteoir leaganacha Lean, a shuiteáil. Tógann Lean féin cúpla gigibheart.",
@@ -71,6 +75,8 @@
   "Try again": "Bain triail eile as",
   "Type symbols by name: %1": "Clóscríobh siombailí de réir ainm: %1",
   "Undo": "Cealaigh",
+  "Use this": "Úsáid é seo",
+  "Use what Lean suggests": "Úsáid moladh Lean",
   "Warning on line %1": "Rabhadh ar líne %1",
   "Write →, ∀ and ∧ by name": "Scríobh →, ∀ agus ∧ de réir ainm",
   "Your text is safe. Lean couldn't be started:": "Tá do théacs slán. Níorbh fhéidir Lean a thosú:",

@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 από %2",
   "%Ln errors": {
     "one": "%Ln σφάλμα",
     "other": "%Ln σφάλματα"
@@ -20,6 +21,7 @@
   "Error on line %1": "Σφάλμα στη γραμμή %1",
   "Expected type": "Αναμενόμενος τύπος",
   "F1 for shortcuts": "F1 για συντομεύσεις",
+  "Find": "Εύρεση",
   "Finish a symbol, or indent": "Ολοκλήρωση συμβόλου ή αύξηση εσοχής",
   "Go to the buttons, when there are any": "Μετάβαση στα κουμπιά, όταν υπάρχουν",
   "Goals": "Στόχοι",
@@ -33,8 +35,10 @@
   "Load the file": "Φόρτωση του αρχείου",
   "Messages": "Μηνύματα",
   "Next message": "Επόμενο μήνυμα",
+  "Next or previous match": "Επόμενο ή προηγούμενο αποτέλεσμα",
   "No errors": "Κανένα σφάλμα",
   "No goals left here.": "Δεν απομένουν στόχοι εδώ.",
+  "No matches": "Κανένα αποτέλεσμα",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "Το OMAPROOF_LEAN δείχνει σε πρόγραμμα που δεν υπάρχει. Διορθώστε το ή καταργήστε το, ώστε το Omaproof να αναζητήσει μόνο του το Lean, και ανοίξτε ξανά το Omaproof.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Το Omaproof έκλεισε πριν αποθηκευτεί αυτό το κείμενο και το αρχείο σημειώσεων περιέχει άλλη έκδοση. Τίποτα δεν αποθηκεύεται μέχρι να επιλέξετε μία.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Το Omaproof χρειάζεται το Lean 4 για να ελέγχει αποδείξεις. Εκτελέστε αυτή την εντολή σε ένα τερματικό για να εγκαταστήσετε το elan, τον διαχειριστή εκδόσεων του Lean. Το ίδιο το Lean καταλαμβάνει μερικά gigabyte.",
@@ -62,6 +66,8 @@
   "Try again": "Δοκιμή ξανά",
   "Type symbols by name: %1": "Πληκτρολογήστε σύμβολα με το όνομά τους: %1",
   "Undo": "Αναίρεση",
+  "Use this": "Χρήση",
+  "Use what Lean suggests": "Χρήση της πρότασης του Lean",
   "Warning on line %1": "Προειδοποίηση στη γραμμή %1",
   "Write →, ∀ and ∧ by name": "Πληκτρολόγηση των →, ∀ και ∧ με το όνομά τους",
   "Your text is safe. Lean couldn't be started:": "Το κείμενό σας είναι ασφαλές. Δεν ήταν δυνατή η εκκίνηση του Lean:",

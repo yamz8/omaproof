@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 van %2",
   "%Ln errors": {
     "one": "%Ln fout",
     "other": "%Ln fouten"
@@ -20,6 +21,7 @@
   "Error on line %1": "Fout op regel %1",
   "Expected type": "Verwacht type",
   "F1 for shortcuts": "F1 voor sneltoetsen",
+  "Find": "Zoeken",
   "Finish a symbol, or indent": "Symbool afmaken of inspringen",
   "Go to the buttons, when there are any": "Naar de knoppen, als die er zijn",
   "Goals": "Doelen",
@@ -33,8 +35,10 @@
   "Load the file": "Bestand laden",
   "Messages": "Meldingen",
   "Next message": "Volgende melding",
+  "Next or previous match": "Volgend of vorig resultaat",
   "No errors": "Geen fouten",
   "No goals left here.": "Hier zijn geen doelen meer.",
+  "No matches": "Geen resultaten",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN verwijst naar een programma dat niet bestaat. Verbeter de variabele, of verwijder die om Omaproof zelf naar Lean te laten zoeken, en open Omaproof opnieuw.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Omaproof werd gesloten voordat deze tekst was opgeslagen, en het kladbestand bevat een andere versie. Er wordt niets opgeslagen totdat je er één kiest.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Omaproof heeft Lean 4 nodig om bewijzen te controleren. Voer dit uit in een terminal om elan, de versiebeheerder van Lean, te installeren. Lean zelf neemt enkele gigabytes in beslag.",
@@ -62,6 +66,8 @@
   "Try again": "Opnieuw proberen",
   "Type symbols by name: %1": "Typ symbolen op naam: %1",
   "Undo": "Ongedaan maken",
+  "Use this": "Dit gebruiken",
+  "Use what Lean suggests": "Suggestie van Lean gebruiken",
   "Warning on line %1": "Waarschuwing op regel %1",
   "Write →, ∀ and ∧ by name": "→, ∀ en ∧ op naam typen",
   "Your text is safe. Lean couldn't be started:": "Je tekst is veilig. Lean kon niet worden gestart:",

@@ -12,7 +12,7 @@ class MessageModel : public QAbstractListModel {
     Q_OBJECT
 
 public:
-    enum Role { StartRole = Qt::UserRole + 1, LineRole, SeverityRole, TextRole };
+    enum Role { StartRole = Qt::UserRole + 1, LineRole, SeverityRole, TextRole, SuggestionsRole };
 
     using QAbstractListModel::QAbstractListModel;
 
@@ -24,21 +24,34 @@ public:
     // The text changed, and the messages' lines with it.
     void moved();
 
+    // What Lean offers for the messages starting there.
+    void suggest(QTextDocument *document, int line, int column, const QList<LeanServer::Suggestion> &suggestions);
+    // Makes the edit a message offers. Where the cursor goes, or -1 when what
+    // it would replace has changed since.
+    int use(int row, int suggestion);
+
     int count(int severity) const;
     int start(int row) const;
     // The next (1) or previous (-1) message from a position, going around; -1 without any.
     int from(int position, int direction) const;
     int on(int line) const;
+    // The first message on a line with something to use, or -1.
+    int offerOn(int line) const;
     // Start, end and severity of those that begin between two positions. Only
     // the first line of a long range counts.
     QVariantList between(int from, int to) const;
 
 private:
+    struct Offer {
+        QTextCursor place;
+        QString replaces, text;
+    };
     struct Message {
         QTextCursor start, end;
         int severity = 1;
         QString text;
         int line = 0;
+        QList<Offer> offers = {};
         bool same(const Message &o) const { return severity == o.severity && text == o.text; }
     };
 

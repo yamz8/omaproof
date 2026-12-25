@@ -536,6 +536,80 @@ private slots:
         });
     }
 
+    void suggestionsAreUsed() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean");
+        QVERIFY(write(file, "a\n  hint? now\n  many?"));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *editor) {
+            QTRY_COMPARE(backend.suggestionOn(2), 0);
+            QCOMPARE(backend.suggestionOn(1), -1);
+            // The cursor is on the last line, whose message offers two.
+            QTRY_COMPARE(backend.suggestionOn(3), 1);
+            const auto offers = [&](int row) {
+                return backend.messages()->data(backend.messages()->index(row), MessageModel::SuggestionsRole).toStringList();
+            };
+            QCOMPARE(offers(0), QStringList{"exact one"});
+            QCOMPARE(offers(1), (QStringList{"exact one", "exact two"}));
+            auto *button = item(window->contentItem(), "useSuggestion");
+            QTRY_VERIFY((button = item(window->contentItem(), "useSuggestion")));
+            QCOMPARE(button->property("text").toString(), QString("Use this"));
+            QTest::mouseClick(window, Qt::LeftButton, {}, button->mapToScene({5, 5}).toPoint());
+            QCOMPARE(editor->property("text").toString(), QString("a\n  exact one\n  many?"));
+            QVERIFY(editor->property("activeFocus").toBool());
+            QCOMPARE(editor->property("cursorPosition").toInt(), 13);
+            QTest::keyClick(window, Qt::Key_Z, Qt::ControlModifier);
+            QCOMPARE(editor->property("text").toString(), QString("a\n  hint? now\n  many?"));
+            QTest::keyClick(window, Qt::Key_End, Qt::ControlModifier);
+            QTRY_COMPARE(offers(1).size(), 2);
+            QTest::keyClick(window, Qt::Key_Period, Qt::ControlModifier);
+            QCOMPARE(editor->property("text").toString(), QString("a\n  hint? now\n  exact one"));
+            // An offer for text that is no longer there is not made use of.
+            QTRY_COMPARE(backend.suggestionOn(2), 0);
+            editor->setProperty("cursorPosition", 7);
+            type(window, "x");
+            backend.useSuggestion(0, 0);
+            QCOMPARE(editor->property("text").toString(), QString("a\n  hinxt? now\n  exact one"));
+        });
+    }
+
+    void findsText() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean");
+        QVERIFY(write(file, "foo → Foo\nbar foo"));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &, QObject *editor) {
+            const auto start = [&] { return editor->property("selectionStart").toInt(); };
+            const auto count = [&] { return item(window->contentItem(), "findCount")->property("text").toString(); };
+            editor->setProperty("cursorPosition", 0);
+            QTest::keyClick(window, Qt::Key_F, Qt::ControlModifier);
+            type(window, "foo");
+            QCOMPARE(start(), 0);
+            QCOMPARE(count(), QString("1 of 3"));
+            QTest::keyClick(window, Qt::Key_Return);
+            QCOMPARE(start(), 6);
+            QTest::keyClick(window, Qt::Key_F3);
+            QTest::keyClick(window, Qt::Key_F3);
+            QCOMPARE(start(), 0);
+            QTest::keyClick(window, Qt::Key_F3, Qt::ShiftModifier);
+            QCOMPARE(start(), 14);
+            // A capital asks for that one.
+            QTest::keyClick(window, Qt::Key_F, Qt::ControlModifier);
+            type(window, "Foo");
+            QCOMPARE(count(), QString("1 of 1"));
+            QTest::keyClick(window, Qt::Key_A, Qt::ControlModifier);
+            type(window, "\\to ");
+            QTRY_COMPARE(item(window->contentItem(), "findField")->property("text").toString(), QString("→ "));
+            QTRY_COMPARE(count(), QString("1 of 1"));
+            QCOMPARE(start(), 4);
+            type(window, "nowhere");
+            QCOMPARE(count(), QString("No matches"));
+            // Nothing sought got into the text, and Escape goes back to it.
+            QTest::keyClick(window, Qt::Key_Escape);
+            QVERIFY(!item(window->contentItem(), "findBar")->isVisible());
+            QVERIFY(editor->property("activeFocus").toBool());
+            QCOMPARE(editor->property("text").toString(), QString("foo → Foo\nbar foo"));
+        });
+    }
+
     void typingWithoutAPauseIsSaved() {
         QTemporaryDir data;
         const QString file = data.filePath("Scratch.lean");

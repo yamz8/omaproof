@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 od %2",
   "%Ln errors": {
     "one": "%Ln pogreška",
     "few": "%Ln pogreške",
@@ -23,6 +24,7 @@
   "Error on line %1": "Pogreška u retku %1",
   "Expected type": "Očekivani tip",
   "F1 for shortcuts": "F1 za prečace",
+  "Find": "Traži",
   "Finish a symbol, or indent": "Dovrši simbol ili uvuci redak",
   "Go to the buttons, when there are any": "Idi na gumbe, kad ih ima",
   "Goals": "Ciljevi",
@@ -36,8 +38,10 @@
   "Load the file": "Učitaj datoteku",
   "Messages": "Poruke",
   "Next message": "Sljedeća poruka",
+  "Next or previous match": "Sljedeći ili prethodni rezultat",
   "No errors": "Nema pogrešaka",
   "No goals left here.": "Ovdje više nema ciljeva.",
+  "No matches": "Nema rezultata",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN upućuje na program koji ne postoji. Ispravite vrijednost ili uklonite varijablu da Omaproof sam potraži Lean, pa ponovno otvorite Omaproof.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Omaproof se zatvorio prije nego što je ovaj tekst spremljen, a u datoteci s bilješkama druga je verzija. Ništa se ne sprema dok ne odaberete jednu od njih.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Omaproof treba Lean 4 za provjeru dokaza. Pokrenite ovo u terminalu da biste instalirali elan, upravitelj verzija za Lean. Sam Lean zauzima nekoliko gigabajta.",
@@ -65,6 +69,8 @@
   "Try again": "Pokušaj ponovno",
   "Type symbols by name: %1": "Unosite simbole po imenu: %1",
   "Undo": "Poništi",
+  "Use this": "Upotrijebi ovo",
+  "Use what Lean suggests": "Upotrijebi prijedlog Leana",
   "Warning on line %1": "Upozorenje u retku %1",
   "Write →, ∀ and ∧ by name": "Unesi →, ∀ i ∧ po imenu",
   "Your text is safe. Lean couldn't be started:": "Vaš je tekst na sigurnom. Lean nije moguće pokrenuti:",

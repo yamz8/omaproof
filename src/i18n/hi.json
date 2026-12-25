@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%2 में से %1",
   "%Ln errors": {
     "one": "%Ln त्रुटि",
     "other": "%Ln त्रुटियाँ"
@@ -20,6 +21,7 @@
   "Error on line %1": "पंक्ति %1 पर त्रुटि",
   "Expected type": "अपेक्षित टाइप",
   "F1 for shortcuts": "शॉर्टकट के लिए F1",
+  "Find": "खोजें",
   "Finish a symbol, or indent": "प्रतीक पूरा करें या इंडेंट बढ़ाएँ",
   "Go to the buttons, when there are any": "बटनों पर जाएँ, अगर हों",
   "Goals": "लक्ष्य",
@@ -33,8 +35,10 @@
   "Load the file": "फ़ाइल लोड करें",
   "Messages": "संदेश",
   "Next message": "अगला संदेश",
+  "Next or previous match": "अगला या पिछला मिलान",
   "No errors": "कोई त्रुटि नहीं",
   "No goals left here.": "यहाँ कोई लक्ष्य बाकी नहीं है।",
+  "No matches": "कोई मिलान नहीं",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN में ऐसे प्रोग्राम का नाम है जो मौजूद नहीं है। इसे ठीक करें, या हटा दें ताकि Omaproof खुद Lean को ढूँढे, और Omaproof फिर से खोलें।",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "यह टेक्स्ट सहेजे जाने से पहले Omaproof बंद हो गया, और ड्राफ़्ट फ़ाइल में दूसरा संस्करण है। जब तक आप कोई एक नहीं चुनते, कुछ भी सहेजा नहीं जाएगा।",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "प्रमाण जाँचने के लिए Omaproof को Lean 4 चाहिए। Lean का संस्करण प्रबंधक elan इंस्टॉल करने के लिए इसे टर्मिनल में चलाएँ। खुद Lean कुछ गीगाबाइट जगह लेता है।",
@@ -62,6 +66,8 @@
   "Try again": "फिर से कोशिश करें",
   "Type symbols by name: %1": "प्रतीक नाम से लिखें: %1",
   "Undo": "पूर्ववत करें",
+  "Use this": "इसे उपयोग करें",
+  "Use what Lean suggests": "Lean का सुझाव उपयोग करें",
   "Warning on line %1": "पंक्ति %1 पर चेतावनी",
   "Write →, ∀ and ∧ by name": "→, ∀ और ∧ को नाम से लिखें",
   "Your text is safe. Lean couldn't be started:": "आपका टेक्स्ट सुरक्षित है। Lean शुरू नहीं हो सका:",

@@ -1,8 +1,12 @@
 #pragma once
 
 #include <QJsonArray>
+#include <QHash>
+#include <QJsonArray>
 #include <QJsonObject>
 #include <QObject>
+#include <QPair>
+#include <QSet>
 #include <QProcess>
 #include <QStringList>
 
@@ -34,6 +38,12 @@ public:
         }
     };
 
+    // An edit Lean offers with a "Try this" message.
+    struct Suggestion {
+        int startLine = 0, startColumn = 0, endLine = 0, endColumn = 0;
+        QString text;
+    };
+
     explicit LeanServer(QObject *parent = nullptr);
     ~LeanServer() override;
 
@@ -46,6 +56,8 @@ public:
     void setText(const QString &text);
     void requestGoals(int line, int column);
 
+    // The text Lean's answers are about.
+    QString text() const { return m_text; }
     State state() const { return m_state; }
     // What Lean last said on stderr: a download's progress, or why it stopped.
     QString detail() const { return m_detail; }
@@ -59,6 +71,8 @@ signals:
     void stateChanged();
     void progressChanged();
     void diagnosticsChanged(const QList<LeanServer::Diagnostic> &diagnostics);
+    // What Lean offers for the message that starts there.
+    void suggested(int line, int column, const QList<LeanServer::Suggestion> &suggestions);
     void goalsChanged(const LeanServer::Goals &goals);
 
 private:
@@ -74,6 +88,8 @@ private:
     void readErrors();
     void handle(const QJsonObject &message);
     void openDocument();
+    void askSuggestions(const QList<Diagnostic> &diagnostics);
+    void readSuggestions(int line, int column, const QJsonArray &actions);
     void askGoals();
     void cancelGoals();
 
@@ -84,6 +100,10 @@ private:
     QString m_uri, m_text;
     int m_version = 0, m_nextId = 0;
     int m_initializeId = -1, m_goalId = -1, m_termId = -1;
+    // Requests for this version's suggestions and where their messages start,
+    // and the messages asked about.
+    QHash<int, QPair<int, int>> m_suggestionIds;
+    QSet<QString> m_asked;
     int m_line = 0, m_column = 0;
     bool m_wantsGoals = false, m_launched = true;
     Goals m_pending;

@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 dari %2",
   "%Ln errors": {
     "other": "%Ln kesalahan"
   },
@@ -17,6 +18,7 @@
   "Error on line %1": "Kesalahan di baris %1",
   "Expected type": "Tipe yang diharapkan",
   "F1 for shortcuts": "F1 untuk pintasan",
+  "Find": "Cari",
   "Finish a symbol, or indent": "Lengkapi simbol, atau tambah indentasi",
   "Go to the buttons, when there are any": "Ke tombol, jika ada",
   "Goals": "Tujuan",
@@ -30,8 +32,10 @@
   "Load the file": "Muat berkas",
   "Messages": "Pesan",
   "Next message": "Pesan berikutnya",
+  "Next or previous match": "Kecocokan berikutnya atau sebelumnya",
   "No errors": "Tidak ada kesalahan",
   "No goals left here.": "Tidak ada tujuan yang tersisa di sini.",
+  "No matches": "Tidak ada kecocokan",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN merujuk ke program yang tidak ada. Perbaiki nilainya, atau hapus agar Omaproof mencari Lean sendiri, lalu buka Omaproof lagi.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Omaproof tertutup sebelum teks ini disimpan, dan berkas coretan berisi versi lain. Tidak ada yang disimpan sampai Anda memilih salah satu.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Omaproof memerlukan Lean 4 untuk memeriksa bukti. Jalankan perintah ini di terminal untuk memasang elan, pengelola versi Lean. Lean sendiri memakan beberapa gigabita.",
@@ -59,6 +63,8 @@
   "Try again": "Coba lagi",
   "Type symbols by name: %1": "Ketik simbol dengan namanya: %1",
   "Undo": "Urungkan",
+  "Use this": "Gunakan ini",
+  "Use what Lean suggests": "Gunakan saran Lean",
   "Warning on line %1": "Peringatan di baris %1",
   "Write →, ∀ and ∧ by name": "Tulis →, ∀ dan ∧ dengan namanya",
   "Your text is safe. Lean couldn't be started:": "Teks Anda aman. Lean tidak dapat dijalankan:",

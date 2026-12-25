@@ -13,22 +13,30 @@ QVariant MessageModel::data(const QModelIndex &index, int role) const {
     case LineRole: return message.line;
     case SeverityRole: return message.severity;
     case TextRole: return message.text;
+    case SuggestionsRole: {
+        QStringList texts;
+        for (const Offer &offer : message.offers)
+            texts << offer.text.simplified();
+        return texts;
+    }
     default: return {};
     }
 }
 
 QHash<int, QByteArray> MessageModel::roleNames() const {
-    return {{StartRole, "start"}, {LineRole, "line"}, {SeverityRole, "severity"}, {TextRole, "message"}};
+    return {{StartRole, "start"}, {LineRole, "line"}, {SeverityRole, "severity"}, {TextRole, "message"}, {SuggestionsRole, "suggestions"}};
+}
+
+static QTextCursor cursorIn(QTextDocument *document, int line, int column) {
+    QTextCursor cursor(document);
+    const QTextBlock block = document->findBlockByNumber(line);
+    cursor.setPosition(block.isValid() ? block.position() + std::clamp(column, 0, block.length() - 1)
+                                       : document->characterCount() - 1);
+    return cursor;
 }
 
 void MessageModel::set(QTextDocument *document, const QList<LeanServer::Diagnostic> &diagnostics) {
-    auto cursorAt = [&](int line, int column) {
-        QTextCursor cursor(document);
-        const QTextBlock block = document->findBlockByNumber(line);
-        cursor.setPosition(block.isValid() ? block.position() + std::clamp(column, 0, block.length() - 1)
-                                           : document->characterCount() - 1);
-        return cursor;
-    };
+    auto cursorAt = [&](int line, int column) { return cursorIn(document, line, column); };
     QList<Message> next;
     for (const auto &d : diagnostics) {
         // Cursors, so a message stays with its text while Lean checks an edit.
@@ -45,6 +53,11 @@ void MessageModel::set(QTextDocument *document, const QList<LeanServer::Diagnost
         ++head;
     while (tail < least - head && m_messages[before - 1 - tail].same(next[after - 1 - tail]))
         ++tail;
+    // Lean is asked for its offers again; until then the ones here will do.
+    for (int row = 0; row < head; ++row)
+        next[row].offers = m_messages[row].offers;
+    for (int row = 1; row <= tail; ++row)
+        next[after - row].offers = m_messages[before - row].offers;
     if (before - tail > head) {
         beginRemoveRows({}, head, before - tail - 1);
         m_messages.remove(head, before - tail - head);
@@ -72,6 +85,40 @@ void MessageModel::moved() {
     }
     if (first >= 0)
         emit dataChanged(index(first), index(last), {StartRole, LineRole});
+}
+
+void MessageModel::suggest(QTextDocument *document, int line, int column, const QList<LeanServer::Suggestion> &suggestions) {
+    const int position = cursorIn(document, line, column).position();
+    for (int row = 0; row < m_messages.size(); ++row) {
+        if (start(row) != position || !m_messages[row].text.contains("Try this"))
+            continue;
+        QList<Offer> offers;
+        for (const auto &s : suggestions) {
+            QTextCursor place = cursorIn(document, s.startLine, s.startColumn);
+            place.setPosition(cursorIn(document, s.endLine, s.endColumn).position(), QTextCursor::KeepAnchor);
+            offers << Offer{place, place.selectedText(), s.text};
+        }
+        m_messages[row].offers = offers;
+        emit dataChanged(index(row), index(row), {SuggestionsRole});
+    }
+}
+
+int MessageModel::use(int row, int suggestion) {
+    if (row < 0 || row >= m_messages.size() || suggestion < 0 || suggestion >= m_messages[row].offers.size())
+        return -1;
+    // A copy: the edit changes the messages.
+    Offer offer = m_messages[row].offers[suggestion];
+    if (offer.place.selectedText() != offer.replaces || offer.replaces.isEmpty())
+        return -1;
+    offer.place.insertText(offer.text);
+    return offer.place.position();
+}
+
+int MessageModel::offerOn(int line) const {
+    for (int row = 0; row < m_messages.size(); ++row)
+        if (m_messages[row].line == line && !m_messages[row].offers.isEmpty())
+            return row;
+    return -1;
 }
 
 int MessageModel::count(int severity) const {

@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 af %2",
   "%Ln errors": {
     "one": "%Ln villa",
     "other": "%Ln villur"
@@ -20,6 +21,7 @@
   "Error on line %1": "Villa í línu %1",
   "Expected type": "Vænt tag",
   "F1 for shortcuts": "F1 fyrir flýtilykla",
+  "Find": "Leita",
   "Finish a symbol, or indent": "Klára tákn eða auka inndrátt",
   "Go to the buttons, when there are any": "Fara á hnappana, ef einhverjir eru",
   "Goals": "Markmið",
@@ -33,8 +35,10 @@
   "Load the file": "Hlaða skránni inn",
   "Messages": "Skilaboð",
   "Next message": "Næstu skilaboð",
+  "Next or previous match": "Næsta eða fyrri niðurstaða",
   "No errors": "Engar villur",
   "No goals left here.": "Engin markmið eftir hér.",
+  "No matches": "Engar niðurstöður",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN vísar á forrit sem er ekki til. Leiðréttu breytuna, eða fjarlægðu hana svo að Omaproof leiti sjálft að Lean, og opnaðu Omaproof aftur.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Omaproof lokaðist áður en þessi texti var vistaður og uppkastsskráin geymir aðra útgáfu. Ekkert verður vistað fyrr en þú velur aðra hvora.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Omaproof þarf Lean 4 til að yfirfara sannanir. Keyrðu þetta í útstöð til að setja upp elan, útgáfustjóra Lean. Lean sjálft tekur nokkur gígabæti.",
@@ -62,6 +66,8 @@
   "Try again": "Reyna aftur",
   "Type symbols by name: %1": "Sláðu inn tákn með heiti: %1",
   "Undo": "Afturkalla",
+  "Use this": "Nota þetta",
+  "Use what Lean suggests": "Nota tillögu Lean",
   "Warning on line %1": "Viðvörun í línu %1",
   "Write →, ∀ and ∧ by name": "Skrifa →, ∀ og ∧ með heiti",
   "Your text is safe. Lean couldn't be started:": "Textinn þinn er öruggur. Ekki tókst að ræsa Lean:",

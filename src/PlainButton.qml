@@ -24,6 +24,7 @@ Button {
         color: control.highlighted ? theme.accentForeground : theme.foreground
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
+        elide: Text.ElideRight
     }
     background: Rectangle {
         radius: theme.radius

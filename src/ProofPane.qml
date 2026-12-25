@@ -10,6 +10,7 @@ Item {
 
     property int currentLine: 1
     signal messageChosen(int position)
+    signal suggestionChosen(int row, int suggestion)
     signal typed(string text)
     signal clicked()
 
@@ -194,6 +195,8 @@ Item {
                 required property int line
                 required property int severity
                 required property string message
+                required property int index
+                required property var suggestions
                 objectName: "message"
                 width: ListView.view.width
                 implicitHeight: body.implicitHeight + 16
@@ -234,6 +237,20 @@ Item {
                         textFormat: TextEdit.PlainText
                         text: card.message
                         onTapped: pane.messageChosen(card.start)
+                    }
+                    // One needs no more said than the message does; of several,
+                    // each button shows its own.
+                    Repeater {
+                        model: card.suggestions
+                        delegate: PlainButton {
+                            required property int index
+                            required property string modelData
+                            objectName: "useSuggestion"
+                            Layout.topMargin: 6
+                            Layout.maximumWidth: body.width
+                            text: card.suggestions.length === 1 ? qsTr("Use this") : modelData
+                            onClicked: pane.suggestionChosen(card.index, index)
+                        }
                     }
                 }
             }

@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 / %2",
   "%Ln errors": {
     "other": "%Ln件のエラー"
   },
@@ -17,6 +18,7 @@
   "Error on line %1": "%1行目のエラー",
   "Expected type": "期待される型",
   "F1 for shortcuts": "F1でショートカットを表示",
+  "Find": "検索",
   "Finish a symbol, or indent": "記号の入力を確定、またはインデント",
   "Go to the buttons, when there are any": "ボタンに移動 (表示されている場合)",
   "Goals": "ゴール",
@@ -30,8 +32,10 @@
   "Load the file": "ファイルを読み込む",
   "Messages": "メッセージ",
   "Next message": "次のメッセージ",
+  "Next or previous match": "次または前の一致",
   "No errors": "エラーなし",
   "No goals left here.": "ここに残っているゴールはありません。",
+  "No matches": "一致なし",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEANに指定されたプログラムは存在しません。値を修正するか、設定を解除してOmaproofにLeanを探させてから、Omaproofを開き直してください。",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "このテキストが保存される前にOmaproofが終了し、下書きファイルには別の版が入っています。どちらかを選ぶまで、何も保存されません。",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Omaproofで証明をチェックするにはLean 4が必要です。ターミナルで次のコマンドを実行して、Leanのバージョン管理ツールelanをインストールしてください。Lean本体には数ギガバイトの容量が必要です。",
@@ -59,6 +63,8 @@
   "Try again": "再試行",
   "Type symbols by name: %1": "記号は名前で入力できます：%1",
   "Undo": "元に戻す",
+  "Use this": "これを使う",
+  "Use what Lean suggests": "Leanの提案を使う",
   "Warning on line %1": "%1行目の警告",
   "Write →, ∀ and ∧ by name": "→, ∀, ∧を名前で入力",
   "Your text is safe. Lean couldn't be started:": "テキストは無事です。Leanを起動できませんでした：",

@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 din %2",
   "%Ln errors": {
     "one": "%Ln eroare",
     "few": "%Ln erori",
@@ -23,6 +24,7 @@
   "Error on line %1": "Eroare la linia %1",
   "Expected type": "Tip așteptat",
   "F1 for shortcuts": "F1 pentru scurtături",
+  "Find": "Caută",
   "Finish a symbol, or indent": "Completează un simbol sau mărește indentarea",
   "Go to the buttons, when there are any": "Mergi la butoane, când există",
   "Goals": "Obiective",
@@ -36,8 +38,10 @@
   "Load the file": "Încarcă fișierul",
   "Messages": "Mesaje",
   "Next message": "Mesajul următor",
+  "Next or previous match": "Rezultatul următor sau anterior",
   "No errors": "Nicio eroare",
   "No goals left here.": "Nu a mai rămas niciun obiectiv aici.",
+  "No matches": "Niciun rezultat",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN indică un program care nu există. Corectați variabila sau ștergeți-o pentru ca Omaproof să caute singur Lean, apoi redeschideți Omaproof.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Omaproof s-a închis înainte ca acest text să fie salvat, iar fișierul ciornă conține altă versiune. Nu se salvează nimic până nu alegeți una.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Omaproof are nevoie de Lean 4 pentru a verifica demonstrații. Rulați comanda aceasta într-un terminal pentru a instala elan, managerul de versiuni Lean. Lean în sine ocupă câțiva gigaocteți.",
@@ -65,6 +69,8 @@
   "Try again": "Încearcă din nou",
   "Type symbols by name: %1": "Scrieți simbolurile folosind numele lor: %1",
   "Undo": "Anulează",
+  "Use this": "Folosește",
+  "Use what Lean suggests": "Folosește sugestia Lean",
   "Warning on line %1": "Avertisment la linia %1",
   "Write →, ∀ and ∧ by name": "Scrie →, ∀ și ∧ folosind numele lor",
   "Your text is safe. Lean couldn't be started:": "Textul dvs. este în siguranță. Lean nu a putut fi pornit:",

@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 از %2",
   "%Ln errors": {
     "one": "%Ln خطا",
     "other": "%Ln خطا"
@@ -20,6 +21,7 @@
   "Error on line %1": "خطا در خط %1",
   "Expected type": "نوع مورد انتظار",
   "F1 for shortcuts": "میانبرها با F1",
+  "Find": "جستجو",
   "Finish a symbol, or indent": "کامل کردن نماد یا افزایش تورفتگی",
   "Go to the buttons, when there are any": "رفتن به دکمه‌ها، اگر دکمه‌ای باشد",
   "Goals": "هدف‌ها",
@@ -33,8 +35,10 @@
   "Load the file": "بارگذاری فایل",
   "Messages": "پیام‌ها",
   "Next message": "پیام بعدی",
+  "Next or previous match": "مورد بعدی یا قبلی",
   "No errors": "بدون خطا",
   "No goals left here.": "اینجا هدفی باقی نمانده است.",
+  "No matches": "موردی یافت نشد",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "متغیر OMAPROOF_LEAN به برنامه‌ای اشاره می‌کند که وجود ندارد. آن را اصلاح کنید، یا حذفش کنید تا Omaproof خودش دنبال Lean بگردد، و Omaproof را دوباره باز کنید.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "پیش از ذخیره شدن این متن، Omaproof بسته شد و فایل چرک‌نویس نسخهٔ دیگری دارد. تا یکی را انتخاب نکنید، چیزی ذخیره نمی‌شود.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "برنامهٔ Omaproof برای بررسی اثبات‌ها به Lean 4 نیاز دارد. این فرمان را در ترمینال اجرا کنید تا elan، مدیر نسخه‌های Lean، نصب شود. خود Lean چند گیگابایت جا می‌گیرد.",
@@ -62,6 +66,8 @@
   "Try again": "تلاش دوباره",
   "Type symbols by name: %1": "نمادها را با نامشان بنویسید: %1",
   "Undo": "واگرد",
+  "Use this": "استفاده از این",
+  "Use what Lean suggests": "استفاده از پیشنهاد Lean",
   "Warning on line %1": "هشدار در خط %1",
   "Write →, ∀ and ∧ by name": "نوشتن →, ∀ و ∧ با نامشان",
   "Your text is safe. Lean couldn't be started:": "متن شما از دست نرفته است. اجرای Lean ممکن نشد:",

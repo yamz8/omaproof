@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%2 میں سے %1",
   "%Ln errors": {
     "one": "%Ln خرابی",
     "other": "%Ln خرابیاں"
@@ -20,6 +21,7 @@
   "Error on line %1": "سطر %1 پر خرابی",
   "Expected type": "متوقع ٹائپ",
   "F1 for shortcuts": "شارٹ کٹس کے لیے F1",
+  "Find": "تلاش کریں",
   "Finish a symbol, or indent": "علامت مکمل کریں یا حاشیہ بڑھائیں",
   "Go to the buttons, when there are any": "بٹنوں پر جائیں، اگر موجود ہوں",
   "Goals": "اہداف",
@@ -33,8 +35,10 @@
   "Load the file": "فائل لوڈ کریں",
   "Messages": "پیغامات",
   "Next message": "اگلا پیغام",
+  "Next or previous match": "اگلا یا پچھلا نتیجہ",
   "No errors": "کوئی خرابی نہیں",
   "No goals left here.": "یہاں کوئی ہدف باقی نہیں۔",
+  "No matches": "کوئی نتیجہ نہیں",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "متغیر OMAPROOF_LEAN ایسے پروگرام کی طرف اشارہ کرتا ہے جو موجود نہیں۔ اسے درست کریں، یا ہٹا دیں تاکہ Omaproof خود Lean تلاش کرے، اور Omaproof دوبارہ کھولیں۔",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "یہ متن محفوظ ہونے سے پہلے Omaproof بند ہو گیا، اور مسودے کی فائل میں دوسرا ورژن ہے۔ جب تک آپ کوئی ایک منتخب نہ کریں، کچھ محفوظ نہیں ہوگا۔",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "ثبوت جانچنے کے لیے Omaproof کو Lean 4 درکار ہے۔ Lean کا ورژن مینیجر elan انسٹال کرنے کے لیے یہ کمانڈ ٹرمینل میں چلائیں۔ خود Lean چند گیگا بائٹ جگہ لیتا ہے۔",
@@ -62,6 +66,8 @@
   "Try again": "دوبارہ کوشش کریں",
   "Type symbols by name: %1": "علامتیں نام سے لکھیں: %1",
   "Undo": "واپس کریں",
+  "Use this": "یہ استعمال کریں",
+  "Use what Lean suggests": "جو Lean تجویز کرے وہ استعمال کریں",
   "Warning on line %1": "سطر %1 پر انتباہ",
   "Write →, ∀ and ∧ by name": "علامتیں →, ∀ اور ∧ نام سے لکھیں",
   "Your text is safe. Lean couldn't be started:": "آپ کا متن ضائع نہیں ہوا۔ Lean شروع نہیں ہو سکا:",

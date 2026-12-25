@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 sur %2",
   "%Ln errors": {
     "one": "%Ln erreur",
     "many": "%Ln d'erreurs",
@@ -23,6 +24,7 @@
   "Error on line %1": "Erreur à la ligne %1",
   "Expected type": "Type attendu",
   "F1 for shortcuts": "F1 pour les raccourcis",
+  "Find": "Rechercher",
   "Finish a symbol, or indent": "Compléter un symbole ou augmenter le retrait",
   "Go to the buttons, when there are any": "Aller aux boutons, s'il y en a",
   "Goals": "Buts",
@@ -36,8 +38,10 @@
   "Load the file": "Charger le fichier",
   "Messages": "Messages",
   "Next message": "Message suivant",
+  "Next or previous match": "Résultat suivant ou précédent",
   "No errors": "Aucune erreur",
   "No goals left here.": "Plus aucun but ici.",
+  "No matches": "Aucun résultat",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN désigne un programme qui n'existe pas. Corrigez cette variable, ou supprimez-la pour qu'Omaproof cherche Lean lui-même, puis rouvrez Omaproof.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Omaproof s'est fermé avant l'enregistrement de ce texte, et le fichier brouillon contient une autre version. Rien ne sera enregistré tant que vous n'en aurez pas choisi une.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Omaproof a besoin de Lean 4 pour vérifier les preuves. Exécutez ceci dans un terminal pour installer elan, le gestionnaire de versions de Lean. Lean lui-même occupe quelques gigaoctets.",
@@ -65,6 +69,8 @@
   "Try again": "Réessayer",
   "Type symbols by name: %1": "Saisissez les symboles par leur nom : %1",
   "Undo": "Annuler",
+  "Use this": "Utiliser",
+  "Use what Lean suggests": "Utiliser la suggestion de Lean",
   "Warning on line %1": "Avertissement à la ligne %1",
   "Write →, ∀ and ∧ by name": "Écrire →, ∀ et ∧ par leur nom",
   "Your text is safe. Lean couldn't be started:": "Votre texte est en sécurité. Lean n'a pas pu démarrer :",

@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 ng %2",
   "%Ln errors": {
     "one": "%Ln error",
     "other": "%Ln na error"
@@ -20,6 +21,7 @@
   "Error on line %1": "Error sa linya %1",
   "Expected type": "Inaasahang type",
   "F1 for shortcuts": "F1 para sa mga shortcut",
+  "Find": "Hanapin",
   "Finish a symbol, or indent": "Tapusin ang simbolo, o mag-indent",
   "Go to the buttons, when there are any": "Pumunta sa mga button, kung mayroon",
   "Goals": "Mga goal",
@@ -33,8 +35,10 @@
   "Load the file": "I-load ang file",
   "Messages": "Mga mensahe",
   "Next message": "Susunod na mensahe",
+  "Next or previous match": "Susunod o nakaraang tugma",
   "No errors": "Walang error",
   "No goals left here.": "Wala nang natitirang goal dito.",
+  "No matches": "Walang tugma",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "Hindi umiiral ang program na tinutukoy ng OMAPROOF_LEAN. Itama ito, o alisin ang pagkakatakda nito para ang Omaproof ang maghanap sa Lean, at buksan muli ang Omaproof.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Nagsara ang Omaproof bago na-save ang tekstong ito, at ibang bersyon ang laman ng scratch file. Walang mase-save hangga't hindi ka pumipili ng isa.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Kailangan ng Omaproof ang Lean 4 para suriin ang mga patunay. Patakbuhin ito sa terminal para i-install ang elan, ang version manager ng Lean. Ilang gigabyte ang laki ng Lean mismo.",
@@ -62,6 +66,8 @@
   "Try again": "Subukang muli",
   "Type symbols by name: %1": "I-type ang mga simbolo ayon sa pangalan: %1",
   "Undo": "I-undo",
+  "Use this": "Gamitin ito",
+  "Use what Lean suggests": "Gamitin ang mungkahi ng Lean",
   "Warning on line %1": "Babala sa linya %1",
   "Write →, ∀ and ∧ by name": "Isulat ang →, ∀ at ∧ ayon sa pangalan",
   "Your text is safe. Lean couldn't be started:": "Ligtas ang teksto mo. Hindi masimulan ang Lean:",

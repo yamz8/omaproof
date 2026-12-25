@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 daripada %2",
   "%Ln errors": {
     "other": "%Ln ralat"
   },
@@ -17,6 +18,7 @@
   "Error on line %1": "Ralat pada baris %1",
   "Expected type": "Jenis yang dijangka",
   "F1 for shortcuts": "F1 untuk pintasan",
+  "Find": "Cari",
   "Finish a symbol, or indent": "Lengkapkan simbol, atau inden",
   "Go to the buttons, when there are any": "Pergi ke butang, jika ada",
   "Goals": "Matlamat",
@@ -30,8 +32,10 @@
   "Load the file": "Muatkan fail",
   "Messages": "Mesej",
   "Next message": "Mesej seterusnya",
+  "Next or previous match": "Padanan seterusnya atau sebelumnya",
   "No errors": "Tiada ralat",
   "No goals left here.": "Tiada matlamat yang tinggal di sini.",
+  "No matches": "Tiada padanan",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN merujuk kepada program yang tidak wujud. Betulkannya, atau nyahtetapkannya supaya Omaproof mencari Lean sendiri, kemudian buka Omaproof semula.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Omaproof ditutup sebelum teks ini disimpan, dan fail draf mengandungi versi lain. Tiada apa-apa disimpan sehingga anda memilih salah satu.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Omaproof memerlukan Lean 4 untuk menyemak bukti. Jalankan arahan ini dalam terminal untuk memasang elan, pengurus versi Lean. Lean sendiri mengambil beberapa gigabait.",
@@ -59,6 +63,8 @@
   "Try again": "Cuba lagi",
   "Type symbols by name: %1": "Taip simbol dengan namanya: %1",
   "Undo": "Buat asal",
+  "Use this": "Guna ini",
+  "Use what Lean suggests": "Guna cadangan Lean",
   "Warning on line %1": "Amaran pada baris %1",
   "Write →, ∀ and ∧ by name": "Tulis →, ∀ dan ∧ dengan namanya",
   "Your text is safe. Lean couldn't be started:": "Teks anda selamat. Lean tidak dapat dimulakan:",

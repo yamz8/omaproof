@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 من %2",
   "%Ln errors": {
     "zero": "%Ln خطأ",
     "one": "%Ln خطأ",
@@ -32,6 +33,7 @@
   "Error on line %1": "خطأ في السطر %1",
   "Expected type": "النوع المتوقع",
   "F1 for shortcuts": "اضغط F1 لعرض الاختصارات",
+  "Find": "بحث",
   "Finish a symbol, or indent": "إكمال رمز أو زيادة المسافة البادئة",
   "Go to the buttons, when there are any": "الانتقال إلى الأزرار، إن وُجدت",
   "Goals": "الأهداف",
@@ -45,8 +47,10 @@
   "Load the file": "تحميل الملف",
   "Messages": "الرسائل",
   "Next message": "الرسالة التالية",
+  "Next or previous match": "التطابق التالي أو السابق",
   "No errors": "لا أخطاء",
   "No goals left here.": "لم تبقَ أهداف هنا.",
+  "No matches": "لا توجد نتائج",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "يشير المتغير OMAPROOF_LEAN إلى برنامج غير موجود. صحّحه، أو ألغِ تعيينه ليبحث Omaproof عن Lean بنفسه، ثم افتح Omaproof من جديد.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "أُغلق Omaproof قبل حفظ هذا النص، وفي ملف المسودة نسخة أخرى. لن يُحفظ شيء حتى تختار إحداهما.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "يحتاج Omaproof إلى Lean 4 للتحقق من البراهين. شغّل هذا الأمر في الطرفية لتثبيت elan، مدير إصدارات Lean. يحتاج Lean نفسه إلى بضعة غيغابايت.",
@@ -74,6 +78,8 @@
   "Try again": "إعادة المحاولة",
   "Type symbols by name: %1": "اكتب الرموز بأسمائها: %1",
   "Undo": "تراجع",
+  "Use this": "استخدام هذا",
+  "Use what Lean suggests": "استخدام ما يقترحه Lean",
   "Warning on line %1": "تحذير في السطر %1",
   "Write →, ∀ and ∧ by name": "كتابة →, ∀ و∧ بأسمائها",
   "Your text is safe. Lean couldn't be started:": "نصك في أمان. تعذّر تشغيل Lean:",

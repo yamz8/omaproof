@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 z %2",
   "%Ln errors": {
     "one": "%Ln błąd",
     "few": "%Ln błędy",
@@ -26,6 +27,7 @@
   "Error on line %1": "Błąd w wierszu %1",
   "Expected type": "Oczekiwany typ",
   "F1 for shortcuts": "F1 – skróty",
+  "Find": "Znajdź",
   "Finish a symbol, or indent": "Dokończ symbol lub zwiększ wcięcie",
   "Go to the buttons, when there are any": "Przejdź do przycisków, jeśli są",
   "Goals": "Cele",
@@ -39,8 +41,10 @@
   "Load the file": "Wczytaj plik",
   "Messages": "Komunikaty",
   "Next message": "Następny komunikat",
+  "Next or previous match": "Następne lub poprzednie dopasowanie",
   "No errors": "Brak błędów",
   "No goals left here.": "Nie ma tu już żadnych celów.",
+  "No matches": "Brak dopasowań",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN wskazuje program, który nie istnieje. Popraw tę zmienną lub usuń ją, aby Omaproof sam poszukał Lean, i otwórz Omaproof ponownie.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Omaproof został zamknięty, zanim zapisano ten tekst, a plik brudnopisu zawiera inną wersję. Nic nie jest zapisywane, dopóki nie wybierzesz jednej z nich.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Omaproof potrzebuje Lean 4 do sprawdzania dowodów. Uruchom to w terminalu, aby zainstalować elan, menedżer wersji Lean. Sam Lean zajmuje kilka gigabajtów.",
@@ -68,6 +72,8 @@
   "Try again": "Spróbuj ponownie",
   "Type symbols by name: %1": "Wpisuj symbole, używając ich nazw: %1",
   "Undo": "Cofnij",
+  "Use this": "Użyj tego",
+  "Use what Lean suggests": "Użyj propozycji Lean",
   "Warning on line %1": "Ostrzeżenie w wierszu %1",
   "Write →, ∀ and ∧ by name": "Wpisz →, ∀ i ∧ za pomocą nazw",
   "Your text is safe. Lean couldn't be started:": "Twój tekst jest bezpieczny. Nie udało się uruchomić Lean:",

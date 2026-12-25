@@ -26,6 +26,9 @@ Type a backslash and a name: `\forall` becomes ∀, `\to` becomes →, `\and` be
 | --- | --- |
 | Tab | Finish a symbol, or indent |
 | Shift+Tab | Outdent |
+| Ctrl+. | Use what Lean suggests on this line ("Try this") |
+| Ctrl+F | Find; symbols can be written by name there too |
+| F3 / Shift+F3 | Next / previous match |
 | Page Up / Page Down | Move a screenful |
 | F8 / Shift+F8 | Next / previous message |
 | Alt+Up / Alt+Down | Scroll the goals |

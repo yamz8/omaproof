@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 de %2",
   "%Ln errors": {
     "one": "%Ln error",
     "many": "%Ln de errores",
@@ -23,6 +24,7 @@
   "Error on line %1": "Error en la línea %1",
   "Expected type": "Tipo esperado",
   "F1 for shortcuts": "F1 para ver los atajos",
+  "Find": "Buscar",
   "Finish a symbol, or indent": "Completar un símbolo o aumentar la sangría",
   "Go to the buttons, when there are any": "Ir a los botones, cuando los haya",
   "Goals": "Objetivos",
@@ -36,8 +38,10 @@
   "Load the file": "Cargar el archivo",
   "Messages": "Mensajes",
   "Next message": "Mensaje siguiente",
+  "Next or previous match": "Coincidencia siguiente o anterior",
   "No errors": "Sin errores",
   "No goals left here.": "No quedan objetivos aquí.",
+  "No matches": "Sin coincidencias",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN indica un programa que no existe. Corrige la variable, o elimínala para que Omaproof busque Lean, y vuelve a abrir Omaproof.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Omaproof se cerró antes de guardar este texto, y el archivo borrador contiene otra versión. No se guardará nada hasta que elijas una.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Omaproof necesita Lean 4 para verificar demostraciones. Ejecuta esto en una terminal para instalar elan, el administrador de versiones de Lean. Lean en sí ocupa unos cuantos gigabytes.",
@@ -65,6 +69,8 @@
   "Try again": "Reintentar",
   "Type symbols by name: %1": "Escribe los símbolos por su nombre: %1",
   "Undo": "Deshacer",
+  "Use this": "Usar esto",
+  "Use what Lean suggests": "Usar lo que sugiere Lean",
   "Warning on line %1": "Advertencia en la línea %1",
   "Write →, ∀ and ∧ by name": "Escribir →, ∀ y ∧ por su nombre",
   "Your text is safe. Lean couldn't be started:": "Tu texto está a salvo. No se pudo iniciar Lean:",

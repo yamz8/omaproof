@@ -10,6 +10,7 @@
 #include <QTextBlock>
 #include <QTextOption>
 
+#include <algorithm>
 #include <cerrno>
 
 #include "highlighter.h"
@@ -32,6 +33,11 @@ Backend::Backend(Theme *theme, const QString &file, QObject *parent)
     });
     connect(&m_server, &LeanServer::progressChanged, this, &Backend::progressChanged);
     connect(&m_server, &LeanServer::diagnosticsChanged, this, &Backend::setDiagnostics);
+    connect(&m_server, &LeanServer::suggested, this, [this](int line, int column, const QList<LeanServer::Suggestion> &offers) {
+        // Lean hears of an edit a moment later, and is asked again then.
+        if (m_document && m_server.text() == text())
+            m_messages.suggest(m_document, line, column, offers);
+    });
     connect(&m_server, &LeanServer::goalsChanged, this, [this](const LeanServer::Goals &goals) {
         m_late.stop();
         setWaiting(false);
@@ -397,6 +403,26 @@ void Backend::setDiagnostics(const QList<LeanServer::Diagnostic> &diagnostics) {
 
 QVariantList Backend::marks(int firstLine, int lastLine) const {
     return m_document ? m_messages.between(positionOfLine(firstLine), positionOfLine(lastLine + 1)) : QVariantList();
+}
+
+QVariantMap Backend::find(const QString &sought, int from, int direction) const {
+    const QString all = text();
+    const auto capitals = sought == sought.toLower() ? Qt::CaseInsensitive : Qt::CaseSensitive;
+    QList<qsizetype> found;
+    if (!sought.isEmpty())
+        for (qsizetype at = all.indexOf(sought, 0, capitals); at >= 0; at = all.indexOf(sought, at + sought.size(), capitals))
+            found << at;
+    if (found.isEmpty())
+        return {{"count", 0}};
+    qsizetype index = 0;
+    if (direction < 0) {
+        index = std::lower_bound(found.begin(), found.end(), from) - found.begin() - 1;
+        index = index < 0 ? found.size() - 1 : index;
+    } else {
+        index = std::lower_bound(found.begin(), found.end(), from + direction) - found.begin();
+        index = index == found.size() ? 0 : index;
+    }
+    return {{"count", found.size()}, {"index", index + 1}, {"start", found[index]}, {"end", found[index] + sought.size()}};
 }
 
 int Backend::lineOf(int position) const {

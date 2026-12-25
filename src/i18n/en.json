@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 of %2",
   "%Ln errors": {
     "one": "%Ln error",
     "other": "%Ln errors"
@@ -20,6 +21,7 @@
   "Error on line %1": "Error on line %1",
   "Expected type": "Expected type",
   "F1 for shortcuts": "F1 for shortcuts",
+  "Find": "Find",
   "Finish a symbol, or indent": "Finish a symbol, or indent",
   "Go to the buttons, when there are any": "Go to the buttons, when there are any",
   "Goals": "Goals",
@@ -33,8 +35,10 @@
   "Load the file": "Load the file",
   "Messages": "Messages",
   "Next message": "Next message",
+  "Next or previous match": "Next or previous match",
   "No errors": "No errors",
   "No goals left here.": "No goals left here.",
+  "No matches": "No matches",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.",
@@ -62,6 +66,8 @@
   "Try again": "Try again",
   "Type symbols by name: %1": "Type symbols by name: %1",
   "Undo": "Undo",
+  "Use this": "Use this",
+  "Use what Lean suggests": "Use what Lean suggests",
   "Warning on line %1": "Warning on line %1",
   "Write →, ∀ and ∧ by name": "Write →, ∀ and ∧ by name",
   "Your text is safe. Lean couldn't be started:": "Your text is safe. Lean couldn't be started:",

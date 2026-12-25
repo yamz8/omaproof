@@ -41,9 +41,9 @@ static void check(const QString &uri, int version, const QString &text) {
     QJsonArray diagnostics;
     const QStringList lines = text.split('\n');
     for (int i = 0; i < lines.size(); ++i)
-        for (const auto &[word, severity] : {std::pair{QString("sorry"), 2}, {QString("wrong"), 1}})
+        for (const auto &[word, severity] : {std::pair{QString("sorry"), 2}, {QString("wrong"), 1}, {QString("hint?"), 3}, {QString("many?"), 3}})
             for (qsizetype from = lines[i].indexOf(word); from >= 0; from = lines[i].indexOf(word, from + 1))
-                diagnostics.prepend(QJsonObject{{"severity", severity}, {"message", "about " + word},
+                diagnostics.prepend(QJsonObject{{"severity", severity}, {"message", (severity == 3 ? "Try this:\n  [apply] " : "about ") + word},
                     {"range", QJsonObject{{"start", at(i, int(from))}, {"end", at(i, int(from + word.size()))}}}});
     // An answer about the text before this one arrives late, and is not to be shown.
     send({{"method", "textDocument/publishDiagnostics"}, {"params", QJsonObject{{"uri", uri}, {"version", version - 1},
@@ -96,6 +96,20 @@ int main() {
             } else {
                 send({{"id", id}, {"result", QJsonValue()}});
             }
+        } else if (method == "textDocument/codeAction") {
+            // Replaces the word and the rest of its line.
+            const QJsonObject range = params.value("range").toObject();
+            const int line = range.value("start").toObject().value("line").toInt(), from = range.value("start").toObject().value("character").toInt();
+            const QString code = text.split('\n').value(line);
+            const auto action = [&](const QString &with, int start) {
+                return QJsonObject{{"title", "Try this: " + with}, {"kind", "quickfix"}, {"edit", QJsonObject{{"documentChanges", QJsonArray{
+                    QJsonObject{{"textDocument", document}, {"edits", QJsonArray{QJsonObject{{"newText", with},
+                        {"range", QJsonObject{{"start", at(line, start)}, {"end", at(line, int(code.size()))}}}}}}}}}}}};
+            };
+            QJsonArray actions{action("elsewhere", from + 1), action("exact one", from)};
+            if (code.contains("many?"))
+                actions << action("exact two", from);
+            send({{"id", id}, {"result", actions}});
         } else if (method == "$/lean/plainTermGoal") {
             if (text.contains("term"))
                 send({{"id", id}, {"result", QJsonObject{{"goal", "⊢ Nat"}, {"range", QJsonObject{}}}}});

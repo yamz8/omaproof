@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 di %2",
   "%Ln errors": {
     "one": "%Ln errore",
     "many": "%Ln di errori",
@@ -23,6 +24,7 @@
   "Error on line %1": "Errore alla riga %1",
   "Expected type": "Tipo atteso",
   "F1 for shortcuts": "F1 per le scorciatoie",
+  "Find": "Trova",
   "Finish a symbol, or indent": "Completa un simbolo o aumenta il rientro",
   "Go to the buttons, when there are any": "Vai ai pulsanti, quando ci sono",
   "Goals": "Obiettivi",
@@ -36,8 +38,10 @@
   "Load the file": "Carica il file",
   "Messages": "Messaggi",
   "Next message": "Messaggio successivo",
+  "Next or previous match": "Risultato successivo o precedente",
   "No errors": "Nessun errore",
   "No goals left here.": "Nessun obiettivo rimasto qui.",
+  "No matches": "Nessun risultato",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN indica un programma che non esiste. Correggi la variabile, oppure rimuovila per lasciare che Omaproof cerchi Lean, e riapri Omaproof.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Omaproof si è chiuso prima che questo testo venisse salvato e il file degli appunti contiene un'altra versione. Non verrà salvato nulla finché non ne scegli una.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Omaproof ha bisogno di Lean 4 per controllare le dimostrazioni. Esegui questo comando in un terminale per installare elan, il gestore di versioni di Lean. Lean stesso occupa alcuni gigabyte.",
@@ -65,6 +69,8 @@
   "Try again": "Riprova",
   "Type symbols by name: %1": "Scrivi i simboli per nome: %1",
   "Undo": "Annulla",
+  "Use this": "Usa questo",
+  "Use what Lean suggests": "Usa il suggerimento di Lean",
   "Warning on line %1": "Avviso alla riga %1",
   "Write →, ∀ and ∧ by name": "Scrivi →, ∀ e ∧ per nome",
   "Your text is safe. Lean couldn't be started:": "Il tuo testo è al sicuro. Non è stato possibile avviare Lean:",

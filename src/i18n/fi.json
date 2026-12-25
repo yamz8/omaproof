@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1/%2",
   "%Ln errors": {
     "one": "%Ln virhe",
     "other": "%Ln virhettä"
@@ -20,6 +21,7 @@
   "Error on line %1": "Virhe rivillä %1",
   "Expected type": "Odotettu tyyppi",
   "F1 for shortcuts": "F1 näyttää pikanäppäimet",
+  "Find": "Etsi",
   "Finish a symbol, or indent": "Viimeistele symboli tai sisennä",
   "Go to the buttons, when there are any": "Siirry painikkeisiin, jos niitä on",
   "Goals": "Tavoitteet",
@@ -33,8 +35,10 @@
   "Load the file": "Lataa tiedosto",
   "Messages": "Viestit",
   "Next message": "Seuraava viesti",
+  "Next or previous match": "Seuraava tai edellinen osuma",
   "No errors": "Ei virheitä",
   "No goals left here.": "Tässä ei ole enää tavoitteita.",
+  "No matches": "Ei osumia",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN viittaa ohjelmaan, jota ei ole. Korjaa se tai poista muuttuja, jotta Omaproof etsii Leanin itse, ja avaa Omaproof uudelleen.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Omaproof sulkeutui ennen kuin tämä teksti tallennettiin, ja luonnostiedostossa on toinen versio. Mitään ei tallenneta, ennen kuin valitset jommankumman.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Omaproof tarvitsee Lean 4:n todistusten tarkistamiseen. Asenna Leanin versionhallintaohjelma elan suorittamalla tämä komento päätteessä. Itse Lean vie muutaman gigatavun.",
@@ -62,6 +66,8 @@
   "Try again": "Yritä uudelleen",
   "Type symbols by name: %1": "Kirjoita symbolit nimellä: %1",
   "Undo": "Kumoa",
+  "Use this": "Käytä tätä",
+  "Use what Lean suggests": "Käytä Leanin ehdotusta",
   "Warning on line %1": "Varoitus rivillä %1",
   "Write →, ∀ and ∧ by name": "Kirjoita →, ∀ ja ∧ nimellä",
   "Your text is safe. Lean couldn't be started:": "Tekstisi on turvassa. Leania ei voitu käynnistää:",

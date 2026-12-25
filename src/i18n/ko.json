@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1/%2",
   "%Ln errors": {
     "other": "오류 %Ln개"
   },
@@ -17,6 +18,7 @@
   "Error on line %1": "%1번째 줄 오류",
   "Expected type": "예상 타입",
   "F1 for shortcuts": "F1: 바로 가기 보기",
+  "Find": "찾기",
   "Finish a symbol, or indent": "기호 완성 또는 들여쓰기",
   "Go to the buttons, when there are any": "버튼이 있으면 버튼으로 이동",
   "Goals": "목표",
@@ -30,8 +32,10 @@
   "Load the file": "파일 불러오기",
   "Messages": "메시지",
   "Next message": "다음 메시지",
+  "Next or previous match": "다음 또는 이전 일치 항목",
   "No errors": "오류 없음",
   "No goals left here.": "여기에는 남은 목표가 없습니다.",
+  "No matches": "일치 항목 없음",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN에 지정된 프로그램이 존재하지 않습니다. 값을 바로잡거나, 설정을 해제하여 Omaproof가 직접 Lean을 찾게 한 다음 Omaproof를 다시 여세요.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "이 텍스트가 저장되기 전에 Omaproof가 종료되었고, 초안 파일에는 다른 버전이 들어 있습니다. 하나를 선택할 때까지 아무것도 저장되지 않습니다.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Omaproof에서 증명을 검사하려면 Lean 4가 필요합니다. 터미널에서 다음 명령을 실행하여 Lean 버전 관리자인 elan을 설치하세요. Lean 자체는 몇 기가바이트를 차지합니다.",
@@ -59,6 +63,8 @@
   "Try again": "다시 시도",
   "Type symbols by name: %1": "이름으로 기호 입력: %1",
   "Undo": "실행 취소",
+  "Use this": "이것 사용",
+  "Use what Lean suggests": "Lean의 제안 사용",
   "Warning on line %1": "%1번째 줄 경고",
   "Write →, ∀ and ∧ by name": "→, ∀, ∧ 기호를 이름으로 입력",
   "Your text is safe. Lean couldn't be started:": "텍스트는 안전합니다. Lean을 시작할 수 없었습니다:",

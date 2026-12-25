@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 จาก %2",
   "%Ln errors": {
     "other": "ข้อผิดพลาด %Ln รายการ"
   },
@@ -17,6 +18,7 @@
   "Error on line %1": "ข้อผิดพลาดที่บรรทัด %1",
   "Expected type": "ชนิดที่คาดไว้",
   "F1 for shortcuts": "กด F1 เพื่อดูแป้นพิมพ์ลัด",
+  "Find": "ค้นหา",
   "Finish a symbol, or indent": "เติมสัญลักษณ์ให้ครบ หรือเพิ่มการเยื้อง",
   "Go to the buttons, when there are any": "ไปที่ปุ่ม เมื่อมีปุ่มให้กด",
   "Goals": "เป้าหมาย",
@@ -30,8 +32,10 @@
   "Load the file": "โหลดไฟล์",
   "Messages": "ข้อความแจ้ง",
   "Next message": "ข้อความแจ้งถัดไป",
+  "Next or previous match": "รายการที่ตรงกันถัดไปหรือก่อนหน้า",
   "No errors": "ไม่มีข้อผิดพลาด",
   "No goals left here.": "ไม่มีเป้าหมายเหลืออยู่ตรงนี้",
+  "No matches": "ไม่พบรายการที่ตรงกัน",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN ระบุโปรแกรมที่ไม่มีอยู่จริง แก้ไขให้ถูกต้อง หรือยกเลิกการตั้งค่าเพื่อให้ Omaproof ค้นหา Lean เอง แล้วเปิด Omaproof อีกครั้ง",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Omaproof ปิดไปก่อนที่ข้อความนี้จะถูกบันทึก และไฟล์ร่างเป็นอีกฉบับหนึ่ง จะไม่มีการบันทึกใดๆ จนกว่าคุณจะเลือกฉบับที่ต้องการ",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Omaproof ต้องใช้ Lean 4 ในการตรวจบทพิสูจน์ เรียกใช้คำสั่งนี้ในเทอร์มินัลเพื่อติดตั้ง elan ซึ่งเป็นตัวจัดการเวอร์ชันของ Lean ส่วนตัว Lean เองใช้พื้นที่ไม่กี่กิกะไบต์",
@@ -59,6 +63,8 @@
   "Try again": "ลองอีกครั้ง",
   "Type symbols by name: %1": "พิมพ์สัญลักษณ์ด้วยชื่อ: %1",
   "Undo": "เลิกทำ",
+  "Use this": "ใช้สิ่งนี้",
+  "Use what Lean suggests": "ใช้สิ่งที่ Lean แนะนำ",
   "Warning on line %1": "คำเตือนที่บรรทัด %1",
   "Write →, ∀ and ∧ by name": "พิมพ์ →, ∀ และ ∧ ด้วยชื่อ",
   "Your text is safe. Lean couldn't be started:": "ข้อความของคุณปลอดภัย แต่เริ่ม Lean ไม่ได้:",

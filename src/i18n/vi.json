@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 / %2",
   "%Ln errors": {
     "other": "%Ln lỗi"
   },
@@ -17,6 +18,7 @@
   "Error on line %1": "Lỗi ở dòng %1",
   "Expected type": "Kiểu mong đợi",
   "F1 for shortcuts": "F1 để xem phím tắt",
+  "Find": "Tìm",
   "Finish a symbol, or indent": "Hoàn tất ký hiệu hoặc thụt lề",
   "Go to the buttons, when there are any": "Đi đến các nút, khi có",
   "Goals": "Mục tiêu",
@@ -30,8 +32,10 @@
   "Load the file": "Nạp tệp",
   "Messages": "Thông báo",
   "Next message": "Thông báo tiếp theo",
+  "Next or previous match": "Kết quả tiếp theo hoặc trước đó",
   "No errors": "Không có lỗi",
   "No goals left here.": "Không còn mục tiêu nào ở đây.",
+  "No matches": "Không có kết quả",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN trỏ đến một chương trình không tồn tại. Hãy sửa lại, hoặc bỏ thiết lập này để Omaproof tự tìm Lean, rồi mở lại Omaproof.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Omaproof đã đóng trước khi văn bản này được lưu, và tệp nháp đang chứa một phiên bản khác. Sẽ không lưu gì cho đến khi bạn chọn một phiên bản.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Omaproof cần Lean 4 để kiểm tra chứng minh. Hãy chạy lệnh này trong terminal để cài đặt elan, trình quản lý phiên bản của Lean. Riêng Lean chiếm vài gigabyte.",
@@ -59,6 +63,8 @@
   "Try again": "Thử lại",
   "Type symbols by name: %1": "Gõ ký hiệu bằng tên: %1",
   "Undo": "Hoàn tác",
+  "Use this": "Dùng gợi ý này",
+  "Use what Lean suggests": "Dùng gợi ý của Lean",
   "Warning on line %1": "Cảnh báo ở dòng %1",
   "Write →, ∀ and ∧ by name": "Gõ →, ∀ và ∧ bằng tên",
   "Your text is safe. Lean couldn't be started:": "Văn bản của bạn vẫn an toàn. Không thể khởi động Lean:",

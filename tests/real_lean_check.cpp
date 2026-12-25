@@ -51,6 +51,15 @@ private slots:
         server.requestGoals(0, 20);
         QTRY_VERIFY_WITH_TIMEOUT(goals.expected.contains("Nat") && !goals.inProof, 10000);
 
+        // What Lean suggests comes as an edit.
+        QList<LeanServer::Suggestion> offers;
+        connect(&server, &LeanServer::suggested, [&](int, int, const auto &now) { offers = now; });
+        server.setText("example (a b c : Nat) (h : a ≤ b) : a + c ≤ b + c := by\n  exact?\n");
+        QTRY_COMPARE_WITH_TIMEOUT(offers.size(), 1, 30000);
+        QVERIFY2(offers[0].text.startsWith("exact Nat."), qPrintable(offers[0].text));
+        QCOMPARE(offers[0].startLine, 1);
+        QCOMPARE(offers[0].endColumn, 8);
+
         // A changed import starts Lean's worker over.
         server.setText("import Lean\n" + text);
         server.requestGoals(2, 13);

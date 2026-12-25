@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 / %2",
   "%Ln errors": {
     "one": "%Ln hiba",
     "other": "%Ln hiba"
@@ -20,6 +21,7 @@
   "Error on line %1": "Hiba a(z) %1. sorban",
   "Expected type": "Várt típus",
   "F1 for shortcuts": "F1: billentyűparancsok",
+  "Find": "Keresés",
   "Finish a symbol, or indent": "Szimbólum befejezése vagy behúzás",
   "Go to the buttons, when there are any": "Ugrás a gombokra, ha vannak",
   "Goals": "Célok",
@@ -33,8 +35,10 @@
   "Load the file": "Fájl betöltése",
   "Messages": "Üzenetek",
   "Next message": "Következő üzenet",
+  "Next or previous match": "Következő vagy előző találat",
   "No errors": "Nincs hiba",
   "No goals left here.": "Itt nem maradt cél.",
+  "No matches": "Nincs találat",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "Az OMAPROOF_LEAN nem létező programra mutat. Javítsa ki, vagy törölje a változót, hogy az Omaproof maga keresse meg a Leant, majd nyissa meg újra az Omaproofot.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "Az Omaproof a szöveg mentése előtt bezárult, és a piszkozatfájlban egy másik verzió van. Amíg nem választ közülük, semmi sem lesz mentve.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Az Omaproofnak a Lean 4-re van szüksége a bizonyítások ellenőrzéséhez. A Lean verziókezelője, az elan telepítéséhez futtassa ezt egy terminálban. Maga a Lean néhány gigabájtot foglal.",
@@ -62,6 +66,8 @@
   "Try again": "Újrapróbálkozás",
   "Type symbols by name: %1": "Szimbólumok beírása név szerint: %1",
   "Undo": "Visszavonás",
+  "Use this": "Ennek használata",
+  "Use what Lean suggests": "A Lean javaslatának használata",
   "Warning on line %1": "Figyelmeztetés a(z) %1. sorban",
   "Write →, ∀ and ∧ by name": "→, ∀ és ∧ beírása név szerint",
   "Your text is safe. Lean couldn't be started:": "A szövege biztonságban van. A Leant nem sikerült elindítani:",

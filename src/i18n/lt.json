@@ -1,4 +1,5 @@
 {
+  "%1 of %2": "%1 iš %2",
   "%Ln errors": {
     "one": "%Ln klaida",
     "few": "%Ln klaidos",
@@ -23,6 +24,7 @@
   "Error on line %1": "Klaida %1 eilutėje",
   "Expected type": "Laukiamas tipas",
   "F1 for shortcuts": "F1 – spartieji klavišai",
+  "Find": "Ieškoti",
   "Finish a symbol, or indent": "Užbaigti simbolį arba padidinti įtrauką",
   "Go to the buttons, when there are any": "Eiti prie mygtukų, kai jų yra",
   "Goals": "Tikslai",
@@ -36,8 +38,10 @@
   "Load the file": "Įkelti failą",
   "Messages": "Pranešimai",
   "Next message": "Kitas pranešimas",
+  "Next or previous match": "Kita arba ankstesnė atitiktis",
   "No errors": "Klaidų nėra",
   "No goals left here.": "Čia tikslų nebeliko.",
+  "No matches": "Atitikčių nėra",
   "OMAPROOF_LEAN names a program that doesn't exist. Correct it, or unset it to let Omaproof look for Lean, and open Omaproof again.": "OMAPROOF_LEAN nurodo programą, kurios nėra. Pataisykite reikšmę arba pašalinkite kintamąjį, kad „Omaproof“ pati ieškotų „Lean“, ir vėl atverkite „Omaproof“.",
   "Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.": "„Omaproof“ užsivėrė prieš išsaugant šį tekstą, o juodraščio faile yra kita versija. Kol nepasirinksite vienos iš jų, niekas neišsaugoma.",
   "Omaproof needs Lean 4 to check proofs. Run this in a terminal to install elan, Lean's version manager. Lean itself takes a few gigabytes.": "Įrodymams tikrinti „Omaproof“ reikia „Lean 4“. Paleiskite tai terminale, kad įdiegtumėte „elan“ – „Lean“ versijų tvarkytuvę. Pati „Lean“ užima kelis gigabaitus.",
@@ -65,6 +69,8 @@
   "Try again": "Bandyti dar kartą",
   "Type symbols by name: %1": "Rašykite simbolius pagal pavadinimą: %1",
   "Undo": "Atšaukti",
+  "Use this": "Naudoti tai",
+  "Use what Lean suggests": "Naudoti „Lean“ pasiūlymą",
   "Warning on line %1": "Įspėjimas %1 eilutėje",
   "Write →, ∀ and ∧ by name": "Rašyti →, ∀ ir ∧ pagal pavadinimą",
   "Your text is safe. Lean couldn't be started:": "Jūsų tekstas saugus. „Lean“ paleisti nepavyko:",

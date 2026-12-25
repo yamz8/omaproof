@@ -104,6 +104,19 @@ public:
     Q_INVOKABLE int messageStart(int row) const { return m_messages.start(row); }
     // The first message on a line, or -1.
     Q_INVOKABLE int messageOn(int line) const { return m_messages.on(line); }
+    // Makes an edit Lean suggests; where the cursor goes, or -1.
+    Q_INVOKABLE int useSuggestion(int row, int suggestion) { return m_messages.use(row, suggestion); }
+    Q_INVOKABLE int suggestionOn(int line) const { return m_messages.offerOn(line); }
+
+    // The match at or after a position (0), or the one after (1) or before (-1)
+    // it, going around: its start and end, its place among them all, and how
+    // many there are. Capitals matter only when there are some in the text sought.
+    Q_INVOKABLE QVariantMap find(const QString &sought, int from, int direction) const;
+    // Symbols by name in the field for what to find, too.
+    Q_INVOKABLE void attachFind(QQuickTextDocument *document) { m_findAbbreviations.setDocument(document->textDocument()); }
+    Q_INVOKABLE void setFindCursor(int position) { m_findAbbreviations.setCursor(position); }
+    Q_INVOKABLE bool finishFind() { return m_findAbbreviations.finish(); }
+
     // What to mark in the lines on screen.
     Q_INVOKABLE QVariantList marks(int firstLine, int lastLine) const;
 
@@ -144,7 +157,7 @@ private:
     Scratch m_scratch;
     LeanServer m_server;
     LeanServer::Goals m_goals;
-    Abbreviations m_abbreviations;
+    Abbreviations m_abbreviations, m_findAbbreviations;
     Highlighter *m_highlighter = nullptr;
     QPointer<QTextDocument> m_document;
     MessageModel m_messages;
