@@ -1,5 +1,6 @@
 #include "messagemodel.h"
 
+#include <QHash>
 #include <QTextBlock>
 #include <QTextDocument>
 #include <algorithm>
@@ -54,10 +55,15 @@ void MessageModel::set(QTextDocument *document, const QList<LeanServer::Diagnost
     while (tail < least - head && m_messages[before - 1 - tail].same(next[after - 1 - tail]))
         ++tail;
     // Lean is asked for its offers again; until then the ones here will do.
-    for (int row = 0; row < head; ++row)
-        next[row].offers = m_messages[row].offers;
-    for (int row = 1; row <= tail; ++row)
-        next[after - row].offers = m_messages[before - row].offers;
+    // Each goes by its place, as the same words elsewhere offer another edit.
+    QHash<int, const Message *> offering;
+    for (const Message &old : std::as_const(m_messages))
+        if (!old.offers.isEmpty())
+            offering.insert(old.start.position(), &old);
+    if (!offering.isEmpty())
+        for (Message &message : next)
+            if (const Message *old = offering.value(message.start.position()); old && old->same(message))
+                message.offers = old->offers;
     if (before - tail > head) {
         beginRemoveRows({}, head, before - tail - 1);
         m_messages.remove(head, before - tail - head);
@@ -70,7 +76,7 @@ void MessageModel::set(QTextDocument *document, const QList<LeanServer::Diagnost
     }
     m_messages = next;
     if (after)
-        emit dataChanged(index(0), index(after - 1), {StartRole, LineRole});
+        emit dataChanged(index(0), index(after - 1), {StartRole, LineRole, SuggestionsRole});
 }
 
 void MessageModel::moved() {

@@ -12,6 +12,7 @@ Rectangle {
     property int from: 0
     property int count: 0
     property int index: 0
+    readonly property bool typing: field.activeFocus
     readonly property string sought: field.text.split("\n")[0]
 
     onSoughtChanged: if (visible) look(from, 0)
@@ -45,8 +46,10 @@ Rectangle {
     }
 
     function step(direction) {
+        // A symbol finished here is a new search, which has found its first.
+        const before = sought
         backend.finishFind()
-        if (sought === "")
+        if (sought === "" || sought !== before)
             return
         look(code.selectionStart, direction)
         from = code.selectionStart

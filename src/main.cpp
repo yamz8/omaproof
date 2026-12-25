@@ -117,7 +117,9 @@ int main(int argc, char *argv[]) {
         QObject::connect(asked, &QSocketNotifier::activated, &app, [&backend, asked] {
             asked->setEnabled(false);
             backend.save();
-            QCoreApplication::quit();
+            // Not quit(), which asks the window first: with a question about
+            // saving open it would refuse, and hold up the logout.
+            QCoreApplication::exit();
         });
         for (int signal : {SIGTERM, SIGINT, SIGHUP})
             std::signal(signal, [](int) {

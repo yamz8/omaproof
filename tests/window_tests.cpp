@@ -2,6 +2,8 @@
 #include <QDir>
 #include <QFile>
 #include <QPointer>
+#include <QProcess>
+#include <QProcessEnvironment>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickItem>
@@ -608,6 +610,149 @@ private slots:
             QVERIFY(editor->property("activeFocus").toBool());
             QCOMPARE(editor->property("text").toString(), QString("foo → Foo\nbar foo"));
         });
+    }
+
+    // The real program, ended as a logout ends it, with a question open.
+    void aLogoutIsNotHeldUp() {
+        QTemporaryDir data;
+        QVERIFY(QDir(data.path()).mkpath("omaproof"));
+        const QString file = data.filePath("omaproof/Scratch.lean");
+        QVERIFY(write(file, "theirs") && write(file + ".unsaved", "mine"));
+        QProcess app;
+        QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+        environment.insert("HOME", data.path());
+        environment.insert("XDG_DATA_HOME", data.path());
+        environment.insert("OMAPROOF_LEAN", FAKE_LEAN);
+        environment.insert("QT_QPA_PLATFORM", "offscreen");
+        environment.insert("QT_QUICK_BACKEND", "software");
+        app.setProcessEnvironment(environment);
+        app.start(OMAPROOF, QStringList());
+        QVERIFY(app.waitForStarted());
+        QTest::qWait(1500);
+        QCOMPARE(app.state(), QProcess::Running);
+        app.terminate();
+        QVERIFY(app.waitForFinished(4000));
+        QCOMPARE(app.exitStatus(), QProcess::NormalExit);
+        QCOMPARE(app.exitCode(), 0);
+        QCOMPARE(contents(file), QString("theirs"));
+        QCOMPARE(contents(file + ".unsaved"), QString("mine"));
+    }
+
+    void undoingAnEditDoesNotAnswerForTheUser() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean"), aside = file + ".unsaved";
+        QVERIFY(write(file, "mine"));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *editor) {
+            QVERIFY(write(file, "theirs"));
+            type(window, "!");
+            QTRY_COMPARE(contents(aside), QString("mine!"));
+            QTest::keyClick(window, Qt::Key_Backspace);
+            QTRY_COMPARE(contents(aside), QString("mine"));
+            QTest::keyClick(window, Qt::Key_Q, Qt::ControlModifier);
+            QVERIFY(window->isVisible());
+            // Once both are the same there is nothing left to ask.
+            QVERIFY(write(file, "mine?"));
+            editor->setProperty("text", "mine?");
+            QTRY_VERIFY(backend.saveProblem().isEmpty());
+            QVERIFY(!QFile::exists(aside));
+        });
+        // Text typed beside an unreadable file and taken back stays away.
+        QVERIFY(write(file, QByteArray::fromHex("fffe00")));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &, QObject *) {
+            type(window, "ab");
+            QTRY_COMPARE(contents(aside), QString("ab"));
+        });
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *editor) {
+            // It comes back even though the file still can't be read.
+            QCOMPARE(editor->property("text").toString(), QString("ab"));
+            QCOMPARE(backend.saveProblem(), QString("nottext"));
+            QTest::keyClick(window, Qt::Key_A, Qt::ControlModifier);
+            QTest::keyClick(window, Qt::Key_Delete);
+            QTRY_VERIFY(!QFile::exists(aside));
+        });
+    }
+
+    void loadingTheFileLetsGoOfTheOtherText() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean");
+        QVERIFY(write(file, "theirs") && write(file + ".unsaved", "mine"));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &, QObject *editor) {
+            QCOMPARE(editor->property("text").toString(), QString("mine"));
+            QVERIFY(QMetaObject::invokeMethod(item(window->contentItem(), "takeTheirs"), "clicked"));
+            QCOMPARE(editor->property("text").toString(), QString("theirs"));
+            QVERIFY(!QFile::exists(file + ".unsaved"));
+        });
+    }
+
+    void aDeletedFileIsWrittenOnTheWayOut() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean");
+        QVERIFY(write(file, "mine"));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &, QObject *) {
+            QVERIFY(QFile::remove(file));
+            QTest::qWait(300);
+            QTest::keyClick(window, Qt::Key_Q, Qt::ControlModifier);
+            QVERIFY(!window->isVisible());
+            QCOMPARE(contents(file), QString("mine"));
+        });
+    }
+
+    void findKeepsTheKeyboard() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean");
+        QVERIFY(write(file, "alpha → beta → c"));
+        QVERIFY(QFile::setPermissions(file, QFile::ReadOwner));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *editor) {
+            QTest::keyClick(window, Qt::Key_End);
+            type(window, "!");
+            QTRY_COMPARE(backend.saveProblem(), QString("failed"));
+            QCOMPARE(backend.saveDetail(), QString("Permission was denied."));
+            QTest::keyClick(window, Qt::Key_F, Qt::ControlModifier);
+            type(window, "bet");
+            QVERIFY(QFile::setPermissions(file, QFile::ReadOwner | QFile::WriteOwner));
+            QVERIFY(backend.save());
+            type(window, "a");
+            QCOMPARE(editor->property("text").toString(), QString("alpha → beta → c!"));
+            QCOMPARE(item(window->contentItem(), "findField")->property("text").toString(), QString("beta"));
+            // Return at the end of a symbol's name shows the first, not the second.
+            QTest::keyClick(window, Qt::Key_Escape);
+            QTest::keyClick(window, Qt::Key_Home);
+            QTest::keyClick(window, Qt::Key_F, Qt::ControlModifier);
+            type(window, "\\to");
+            QTest::keyClick(window, Qt::Key_Return);
+            QCOMPARE(item(window->contentItem(), "findCount")->property("text").toString(), QString("1 of 2"));
+            QTest::keyClick(window, Qt::Key_Return);
+            QCOMPARE(item(window->contentItem(), "findCount")->property("text").toString(), QString("2 of 2"));
+        });
+    }
+
+    void messagesFollowTheCursor() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean");
+        QVERIFY(write(file, QByteArray("sorry\n").repeated(60)));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *) {
+            QTRY_COMPARE(backend.warnings(), 60);
+            auto *list = item(window->contentItem(), "messages");
+            QTest::keyClick(window, Qt::Key_Home, Qt::ControlModifier);
+            QTRY_VERIFY(list->property("contentY").toReal() < 5);
+            QTest::keyClick(window, Qt::Key_End, Qt::ControlModifier);
+            QTest::keyClick(window, Qt::Key_Up);
+            QTRY_VERIFY(list->property("contentY").toReal() > 500);
+        });
+    }
+
+    void aSuggestionStaysWithItsMessage() {
+        QTextDocument document;
+        document.setPlainText("one hint\ntwo\nsix hint");
+        const LeanServer::Diagnostic low{2, 4, 2, 8, 3, "Try this: x"}, high{0, 4, 0, 8, 3, "Try this: x"};
+        MessageModel model;
+        model.set(&document, {low});
+        model.suggest(&document, 2, 4, {LeanServer::Suggestion{2, 4, 2, 8, "done"}});
+        // The same words higher up are not the ones that offer was for.
+        model.set(&document, {high, low});
+        QCOMPARE(model.use(0, 0), -1);
+        QVERIFY(model.use(1, 0) > 0);
+        QCOMPARE(document.toPlainText(), QString("one hint\ntwo\nsix done"));
     }
 
     void typingWithoutAPauseIsSaved() {

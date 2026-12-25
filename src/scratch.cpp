@@ -54,6 +54,10 @@ Scratch::Result Scratch::save(const QString &text, bool overwrite) {
         return Result::Changed;
 
     QDir().mkpath(QFileInfo(m_path).absolutePath());
+    if (const QFileInfo there(m_path); there.exists() && !there.isWritable()) {
+        m_error = qt_error_string(EACCES);
+        return Result::Failed;
+    }
     QSaveFile file(m_path);
     file.setDirectWriteFallback(false);
     if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.commit()) {

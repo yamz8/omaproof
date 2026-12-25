@@ -259,14 +259,35 @@ void Backend::setSaveProblem(const QString &problem, const QString &detail) {
 bool Backend::save() {
     m_save.stop();
     const QString now = text();
-    if (now == m_saved && m_saveProblem.isEmpty())
+    // A file deleted meanwhile is written again.
+    if (now == m_saved && m_saveProblem.isEmpty() && (!m_scratch.exists() || QFile::exists(m_scratch.path())))
         return true;
     // Someone has to decide about the other version first.
-    if (m_saveProblem == "changed" || m_saveProblem == "unreadable" || m_saveProblem == "nottext") {
-        if (now == m_saved)
+    if (m_saveProblem == "unreadable" || m_saveProblem == "nottext") {
+        if (now == m_saved) {
+            discard();
             return true;
+        }
         putAside(now);
         return false;
+    }
+    if (m_saveProblem == "changed") {
+        // Unless there is no other version any more: it is the same as this
+        // one, or gone, and then this one is saved below.
+        Scratch disk(m_scratch.path());
+        QString theirs;
+        const bool loaded = disk.load(&theirs) == Scratch::Result::Ok;
+        if (!loaded || (disk.exists() && theirs.replace("\r\n", "\n") != now)) {
+            putAside(now);
+            return false;
+        }
+        m_scratch = disk;
+        if (disk.exists()) {
+            m_saved = now;
+            discard();
+            setSaveProblem({});
+            return true;
+        }
     }
     switch (m_scratch.save(now)) {
     case Scratch::Result::Ok:

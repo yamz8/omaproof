@@ -49,11 +49,12 @@ ApplicationWindow {
 
     function useSuggestion(row, suggestion) { editor.goTo(backend.useSuggestion(row, suggestion)) }
 
-    // Buttons go once their problem does, and the keyboard goes back.
-    onLeanRunsChanged: if (leanRuns) editor.code.forceActiveFocus()
+    // Buttons go once their problem does, and the keyboard goes back, but
+    // not from under someone typing what to find.
+    onLeanRunsChanged: if (leanRuns && !find.typing) editor.code.forceActiveFocus()
     Connections {
         target: backend
-        function onSaveProblemChanged() { if (backend.saveProblem === "") editor.code.forceActiveFocus() }
+        function onSaveProblemChanged() { if (backend.saveProblem === "" && !find.typing) editor.code.forceActiveFocus() }
     }
 
     function toggleHelp() { help.opened ? help.close() : help.open() }
