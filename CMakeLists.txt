@@ -44,8 +44,8 @@ foreach(name omaproof_tests window_tests editing_tests lean_tests instance_tests
   set_tests_properties(${name} PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 endforeach()
 
-# Drives the installed Lean, which no Arch package provides, so CI can't have
-# it: run build/real_lean_check by hand after changing src/leanserver.cpp.
+# Drives the installed Lean. No Arch package provides one, so it isn't among
+# the tests: .github/workflows/lean.yml installs Lean and runs it.
 add_executable(real_lean_check tests/real_lean_check.cpp $<TARGET_OBJECTS:omaproof_resources>)
 target_link_libraries(real_lean_check PRIVATE omaproof_core Qt6::Test)
 

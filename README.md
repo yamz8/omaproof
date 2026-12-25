@@ -14,7 +14,7 @@ curl https://elan.lean-lang.org/elan-init.sh -sSf | sh
 
 It looks for `lean` on the `PATH`, then in `~/.elan/bin`, then among mise's shims. `OMAPROOF_LEAN=/path/to/lean` picks another.
 
-The scratch file is `~/.local/share/omaproof/Scratch.lean`. To use a library such as Mathlib, make that folder a Lake project that depends on it (a `lakefile.toml` or `lakefile.lean`), and Omaproof runs `lake serve` there instead. Mathlib is a download of several gigabytes, so Omaproof never fetches it for you.
+The scratch file is `~/.local/share/omaproof/Scratch.lean`. Text that can't be saved there, because another program changed the file, waits beside it in `Scratch.lean.unsaved` until you have picked a version. To use a library such as Mathlib, make that folder a Lake project that depends on it (a `lakefile.toml` or `lakefile.lean`), and Omaproof runs `lake serve` there instead. Mathlib is a download of several gigabytes, so Omaproof never fetches it for you.
 
 ## Symbols
 
@@ -43,7 +43,7 @@ bin/test                                     # builds, then runs the tests; -j3 
 cmake --install build --prefix ~/.local      # into the app launcher
 ```
 
-The tests use a stand-in for Lean. `build/real_lean_check` runs the same client against the Lean you have installed; run it after changing `src/leanserver.cpp`.
+The tests use a stand-in for Lean. `build/real_lean_check` runs the same client against the Lean you have installed; CI does that on every push. With `OMAPROOF_PROJECT` set to a Lake project that has Mathlib, it checks a proof that uses it too.
 
 ## License
 

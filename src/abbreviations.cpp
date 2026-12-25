@@ -4,6 +4,9 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QRegularExpression>
+#include <QTextBlock>
+
+#include <algorithm>
 
 static const QString cursorMark = "$CURSOR";
 
@@ -28,6 +31,7 @@ void Abbreviations::setDocument(QTextDocument *document) {
         m_document->disconnect(this);
     clear();
     m_document = document;
+    remember(0);
     connect(document, &QTextDocument::contentsChange, this, &Abbreviations::changed);
 }
 
@@ -61,8 +65,10 @@ QString Abbreviations::typed() const {
 }
 
 void Abbreviations::changed(int position, int removed, int added) {
+    narrow(&position, &removed, &added);
+    remember(position);
     // The highlighter reports its recoloring as text replaced by itself.
-    if (m_editing || (removed == added && (added != 1 || m_document->characterAt(position) == QChar::ParagraphSeparator)))
+    if (m_editing || (removed == 0 && added == 0) || (removed == added && (added != 1 || m_document->characterAt(position) == QChar::ParagraphSeparator)))
         return;
     const bool typing = removed == 0 && added == 1 && !m_document->isRedoAvailable();
     if (m_start.isNull()) {
@@ -88,6 +94,35 @@ void Abbreviations::changed(int position, int removed, int added) {
         if (typing)
             changed(position, removed, added);
     }
+}
+
+void Abbreviations::remember(int position) {
+    const QTextBlock block = m_document->findBlock(position);
+    m_lineStart = block.position();
+    m_line = block.text();
+}
+
+// An input method's text is reported as its whole line replaced; find what
+// really changed in it.
+void Abbreviations::narrow(int *position, int *removed, int *added) const {
+    const QTextBlock block = m_document->findBlock(*position);
+    const QString now = block.text();
+    const int before = int(m_line.size()), after = int(now.size());
+    // Either both counts take in the line's end or neither does.
+    const int ending = *removed - before;
+    if (*position != block.position() || *position != m_lineStart || *added - after != ending || ending < 0 || ending > 1)
+        return;
+    // Among equal characters, the new one is where the typing was.
+    const int typing = std::max(0, (m_start.isNull() ? m_cursor : m_end) - m_lineStart);
+    int same = 0;
+    while (same < std::min({before, after, typing}) && m_line[same] == now[same])
+        ++same;
+    int tail = 0;
+    while (tail < std::min(before, after) - same && m_line[before - 1 - tail] == now[after - 1 - tail])
+        ++tail;
+    *position += same;
+    *removed = before - same - tail;
+    *added = after - same - tail;
 }
 
 void Abbreviations::process() {
@@ -126,6 +161,8 @@ void Abbreviations::process() {
 
 void Abbreviations::setCursor(int position) {
     m_cursor = position;
+    if (m_document)
+        remember(position);
     if (m_start.isNull())
         return;
     // Looked at once the edit that moved the cursor is through.

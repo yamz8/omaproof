@@ -12,6 +12,8 @@ Item {
     readonly property bool misnamed: missing && backend.chosenLean !== ""
     readonly property string command: "curl https://elan.lean-lang.org/elan-init.sh -sSf | sh"
     property bool copied: false
+    // Asked for again when the language changes, since C++ translates it.
+    readonly property string detail: translator.language !== "" ? backend.leanDetail : ""
 
     function focusFirst() {
         // The buttons are at the end, out of sight in a small window.
@@ -82,12 +84,14 @@ Item {
                     selectByMouse: true
                     textFormat: TextEdit.PlainText
                     wrapMode: TextEdit.Wrap
-                    text: page.misnamed ? backend.chosenLean : page.missing ? page.command : backend.leanDetail
+                    text: page.misnamed ? backend.chosenLean : page.missing ? page.command : page.detail
                     font.family: "monospace"
                     font.pixelSize: theme.textSize + 1
                     color: theme.foreground
                     selectionColor: Qt.alpha(theme.accent, 0.35)
                     selectedTextColor: theme.foreground
+                    onTextChanged: backend.leftToRight(textDocument)
+                    Component.onCompleted: backend.leftToRight(textDocument)
                 }
             }
             Flow {

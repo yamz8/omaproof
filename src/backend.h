@@ -36,8 +36,8 @@ class Backend : public QObject {
     Q_PROPERTY(int warnings READ warnings NOTIFY messagesChanged)
     // "", "changed" (someone else wrote the file), "nottext" (it isn't UTF-8),
     // "unreadable" or "failed".
-    // The detail is the system's word on it, or "nottext" for a changed file that
-    // can't be loaded.
+    // The detail is why, or for a changed file "nottext" when it can't be loaded
+    // and "restored" when the text is from a session that couldn't save it.
     Q_PROPERTY(QString saveProblem READ saveProblem NOTIFY saveProblemChanged)
     Q_PROPERTY(QString saveDetail READ saveDetail NOTIFY saveProblemChanged)
 
@@ -48,7 +48,7 @@ public:
     static QString defaultFile();
 
     QString lean() const;
-    QString leanDetail() const { return m_server.detail(); }
+    QString leanDetail() const { return leanLaunched() ? m_server.detail() : reason(m_server.detail()); }
     bool leanLaunched() const { return m_server.launched(); }
     QString chosenLean() const { return qEnvironmentVariable("OMAPROOF_LEAN"); }
     bool busy() const { return m_server.busy(); }
@@ -60,7 +60,7 @@ public:
     int errors() const { return m_messages.count(1); }
     int warnings() const { return m_messages.count(2); }
     QString saveProblem() const { return m_saveProblem; }
-    QString saveDetail() const { return m_saveDetail; }
+    QString saveDetail() const { return reason(m_saveDetail); }
 
     // The editor hands over its document, sets the text to open with, and
     // says so. In that order the text is colored as it is laid out, once.
@@ -77,6 +77,10 @@ public:
     Q_INVOKABLE void keepMine();
     // The file as it is on disk, for the editor to show instead.
     Q_INVOKABLE QString takeTheirs();
+    // Another look at a file that couldn't be read when the app opened.
+    Q_INVOKABLE QString readAgain();
+    // Lets go of what isn't saved, as the user leaves without it.
+    Q_INVOKABLE void discard();
 
     Q_INVOKABLE int lineOf(int position) const;
     Q_INVOKABLE int positionOfLine(int line) const;
@@ -93,6 +97,11 @@ public:
     // What to mark in the lines on screen.
     Q_INVOKABLE QVariantList marks(int firstLine, int lastLine) const;
 
+    // Lays code out left to right. TextEdit gives a whole text the direction of
+    // its first letters, or of the desktop, again at every change; so a comment
+    // in Arabic would turn the code below it around unless this follows each.
+    Q_INVOKABLE static void leftToRight(QQuickTextDocument *document);
+
     Q_INVOKABLE void copy(const QString &text);
 
 signals:
@@ -108,6 +117,8 @@ private:
     int positionAt(int line, int column) const;
     int lastLineOf(int start, int end) const;
     void sync();
+    static QString reason(const QString &system);
+    void putAside(const QString &text);
     void setSaveProblem(const QString &problem, const QString &detail = {});
     void setDiagnostics(const QList<LeanServer::Diagnostic> &diagnostics);
     void watchForLean();
@@ -122,6 +133,10 @@ private:
     QPointer<QTextDocument> m_document;
     MessageModel m_messages;
     QString m_saved, m_example;
+    // Text that can't be saved waits in a file of its own, for the next launch
+    // to bring back should this one end before the user has decided.
+    QString m_asidePath;
+    bool m_aside = false, m_restored = false;
     int m_cursor = 0;
     QTimer m_sync, m_save, m_installed;
     QByteArray m_toolchains;

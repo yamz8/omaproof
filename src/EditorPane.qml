@@ -153,7 +153,7 @@ Item {
             background: Rectangle { color: "transparent" }
 
             onCursorPositionChanged: backend.setCursor(cursorPosition)
-            onTextChanged: pane.revision++
+            onTextChanged: { backend.leftToRight(textDocument); pane.revision++ }
             onContentHeightChanged: pane.updateLines()
 
             Repeater {

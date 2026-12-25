@@ -4,8 +4,12 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QSaveFile>
 #include <QStandardPaths>
 #include <QTextBlock>
+#include <QTextOption>
+
+#include <cerrno>
 
 #include "highlighter.h"
 
@@ -14,7 +18,7 @@ const QString indentUnit = "  ";
 }
 
 Backend::Backend(Theme *theme, const QString &file, QObject *parent)
-    : QObject(parent), m_theme(theme), m_scratch(file) {
+    : QObject(parent), m_theme(theme), m_scratch(file), m_asidePath(file + ".unsaved") {
     connect(&m_server, &LeanServer::stateChanged, this, [this] {
         if (m_server.state() != LeanServer::State::Ready) {
             setDiagnostics({});
@@ -92,7 +96,22 @@ QString Backend::load() {
     default:
         break;
     }
-    return text;
+
+    QString mine;
+    Scratch aside(m_asidePath);
+    if (aside.load(&mine) != Scratch::Result::Ok || !aside.exists())
+        return text;
+    m_aside = true;
+    const QString theirs = m_scratch.exists() ? text.replace("\r\n", "\n") : QString();
+    if (m_scratch.exists() && mine == theirs) {
+        discard();
+        return text;
+    }
+    m_restored = true;
+    m_saved = theirs;
+    if (m_scratch.exists())
+        setSaveProblem("changed", "restored");
+    return mine;
 }
 
 int Backend::firstPosition() const {
@@ -105,6 +124,7 @@ int Backend::firstPosition() const {
 
 void Backend::attach(QQuickTextDocument *document) {
     m_document = document->textDocument();
+    leftToRight(document);
     m_abbreviations.setDocument(m_document);
     m_highlighter = new Highlighter(m_document, m_theme);
     connect(m_document, &QTextDocument::contentsChanged, this, [this] {
@@ -118,8 +138,11 @@ void Backend::attach(QQuickTextDocument *document) {
 }
 
 void Backend::opened() {
-    m_saved = text();
     m_save.stop();
+    if (m_restored)
+        save();
+    else
+        m_saved = text();
 }
 
 QString Backend::text() const {
@@ -174,6 +197,34 @@ void Backend::sync() {
     m_server.requestGoals(std::max(0, block.blockNumber()), std::max(0, m_cursor - block.position()));
 }
 
+// The usual reasons in the user's language; the system's own words otherwise.
+QString Backend::reason(const QString &system) {
+    auto says = [&](int error) { return system.contains(qt_error_string(error)); };
+    if (says(EACCES) || says(EPERM))
+        return tr("Permission was denied.");
+    if (says(ENOSPC) || says(EDQUOT))
+        return tr("The disk is full.");
+    if (says(EROFS))
+        return tr("The disk is read-only.");
+    if (says(ENOENT))
+        return tr("It can't be found.");
+    if (says(EISDIR))
+        return tr("There is a folder in its place.");
+    return system;
+}
+
+void Backend::putAside(const QString &text) {
+    QSaveFile file(m_asidePath);
+    file.setDirectWriteFallback(false);
+    if (file.open(QIODevice::WriteOnly) && file.write(text.toUtf8()) >= 0 && file.commit())
+        m_aside = true;
+}
+
+void Backend::discard() {
+    if (m_aside && QFile::remove(m_asidePath))
+        m_aside = false;
+}
+
 void Backend::setSaveProblem(const QString &problem, const QString &detail) {
     if (problem == m_saveProblem && detail == m_saveDetail)
         return;
@@ -188,20 +239,27 @@ bool Backend::save() {
     if (now == m_saved && m_saveProblem.isEmpty())
         return true;
     // Someone has to decide about the other version first.
-    if (m_saveProblem == "changed" || m_saveProblem == "unreadable" || m_saveProblem == "nottext")
-        return now == m_saved;
+    if (m_saveProblem == "changed" || m_saveProblem == "unreadable" || m_saveProblem == "nottext") {
+        if (now == m_saved)
+            return true;
+        putAside(now);
+        return false;
+    }
     switch (m_scratch.save(now)) {
     case Scratch::Result::Ok:
         m_saved = now;
+        discard();
         setSaveProblem({});
         return true;
     case Scratch::Result::Changed:
         setSaveProblem("changed");
-        return false;
+        break;
     default:
         setSaveProblem("failed", m_scratch.error());
-        return false;
+        break;
     }
+    putAside(now);
+    return false;
 }
 
 void Backend::keepMine() {
@@ -213,6 +271,7 @@ void Backend::keepMine() {
     const QString now = text();
     if (m_scratch.save(now, true) == Scratch::Result::Ok) {
         m_saved = now;
+        discard();
         setSaveProblem({});
     } else {
         setSaveProblem("failed", m_scratch.error());
@@ -235,8 +294,35 @@ QString Backend::takeTheirs() {
         return text();
     }
     m_saved = theirs.replace("\r\n", "\n");
+    discard();
     setSaveProblem({});
     return m_saved;
+}
+
+QString Backend::readAgain() {
+    QString theirs;
+    const Scratch::Result result = m_scratch.load(&theirs);
+    const QString now = text();
+    if (result != Scratch::Result::Ok) {
+        if (result == Scratch::Result::NotText)
+            setSaveProblem("nottext");
+        else
+            setSaveProblem("unreadable", m_scratch.error());
+        return now;
+    }
+    m_saved = theirs.replace("\r\n", "\n");
+    // What was typed meanwhile is the user's to weigh against the file.
+    if (m_scratch.exists() && !now.isEmpty() && now != m_saved) {
+        setSaveProblem("changed");
+        return now;
+    }
+    setSaveProblem({});
+    if (m_scratch.exists()) {
+        discard();
+        return m_saved;
+    }
+    save();
+    return now;
 }
 
 int Backend::positionAt(int line, int column) const {
@@ -366,6 +452,16 @@ void Backend::toggleComment(int start, int end) {
         }
     }
     cursor.endEditBlock();
+}
+
+void Backend::leftToRight(QQuickTextDocument *document) {
+    QTextOption option = document->textDocument()->defaultTextOption();
+    // Setting it lays the whole text out again.
+    if (option.textDirection() == Qt::LeftToRight && option.alignment() & Qt::AlignLeft)
+        return;
+    option.setTextDirection(Qt::LeftToRight);
+    option.setAlignment(Qt::AlignLeft);
+    document->textDocument()->setDefaultTextOption(option);
 }
 
 void Backend::copy(const QString &text) { QGuiApplication::clipboard()->setText(text); }

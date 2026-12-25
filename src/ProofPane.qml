@@ -62,6 +62,8 @@ Item {
         color: theme.foreground
         selectionColor: Qt.alpha(theme.accent, 0.35)
         selectedTextColor: theme.foreground
+        onTextChanged: backend.leftToRight(textDocument)
+        Component.onCompleted: backend.leftToRight(textDocument)
         TapHandler {
             gesturePolicy: TapHandler.DragThreshold
             onTapped: if (code.selectedText === "") code.tapped()

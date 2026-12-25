@@ -46,8 +46,9 @@ private:
     // The real window on a temp language, theme and scratch file, with the
     // fake Lean: `lean` is what $OMAPROOF_LEAN says, and `run` drives it.
     void withWindow(const QString &file, const QString &lean,
-                    const std::function<void(QQuickWindow *, Backend &, QObject *)> &run) {
+                    const std::function<void(QQuickWindow *, Backend &, QObject *)> &run, const QByteArray &language = "en") {
         QTemporaryDir dir;
+        QVERIFY(write(dir.path() + "/language", language));
         if (lean.isEmpty())
             qunsetenv("OMAPROOF_LEAN");
         else
@@ -264,6 +265,180 @@ private slots:
             QCOMPARE(backend.saveProblem(), QString("changed"));
             QCOMPARE(contents(file), QString("theirs"));
         });
+    }
+
+    void textThatCannotBeSavedComesBack() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean"), aside = file + ".unsaved";
+        QVERIFY(write(file, "mine"));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *) {
+            QVERIFY(write(file, "theirs"));
+            type(window, "!");
+            QTRY_COMPARE(backend.saveProblem(), QString("changed"));
+            type(window, "?");
+            QTRY_COMPARE(contents(aside), QString("mine!?"));
+        });
+        // The app ended there, as at a logout, with the question unanswered.
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *editor) {
+            QCOMPARE(editor->property("text").toString(), QString("mine!?"));
+            QCOMPARE(backend.saveProblem(), QString("changed"));
+            QCOMPARE(backend.saveDetail(), QString("restored"));
+            QCOMPARE(contents(file), QString("theirs"));
+            QTest::keyClick(window, Qt::Key_Q, Qt::ControlModifier);
+            QVERIFY(window->isVisible());
+            backend.keepMine();
+            QCOMPARE(contents(file), QString("mine!?"));
+            QVERIFY(!QFile::exists(aside));
+        });
+        // With the file gone nothing is in the way, so it is simply saved.
+        QVERIFY(QFile::rename(file, aside));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *, Backend &backend, QObject *) {
+            QVERIFY(backend.saveProblem().isEmpty());
+            QCOMPARE(contents(file), QString("mine!?"));
+            QVERIFY(!QFile::exists(aside));
+        });
+    }
+
+    void leavingWithoutSavingLeavesNothingBehind() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean");
+        QVERIFY(write(file, "mine"));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &, QObject *) {
+            QVERIFY(write(file, "theirs"));
+            type(window, "!");
+            QTRY_VERIFY(QFile::exists(file + ".unsaved"));
+            QVERIFY(QMetaObject::invokeMethod(item(window->contentItem(), "quitAnyway"), "clicked"));
+            QTRY_VERIFY(!window->isVisible());
+            QVERIFY(!QFile::exists(file + ".unsaved"));
+            QCOMPARE(contents(file), QString("theirs"));
+        });
+    }
+
+    void aRepairedFileIsReadAgain() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean");
+        const QByteArray broken = QByteArray::fromHex("fffe00");
+        const auto again = [](QQuickWindow *window) {
+            return QMetaObject::invokeMethod(item(window->contentItem(), "keepMine"), "clicked");
+        };
+        QVERIFY(write(file, broken));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *editor) {
+            QCOMPARE(backend.saveProblem(), QString("nottext"));
+            QVERIFY(again(window));
+            QCOMPARE(backend.saveProblem(), QString("nottext"));
+            QVERIFY(write(file, "repaired"));
+            QVERIFY(again(window));
+            QVERIFY(backend.saveProblem().isEmpty());
+            QCOMPARE(editor->property("text").toString(), QString("repaired"));
+        });
+        // What was typed meanwhile is kept until the user picks.
+        QVERIFY(write(file, broken));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *editor) {
+            type(window, "typed");
+            QVERIFY(write(file, "repaired"));
+            QVERIFY(again(window));
+            QCOMPARE(backend.saveProblem(), QString("changed"));
+            QCOMPARE(editor->property("text").toString(), QString("typed"));
+            QCOMPARE(contents(file), QString("repaired"));
+        });
+    }
+
+    void problemsAreExplainedInTheUsersLanguage() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean");
+        QVERIFY(QDir().mkpath(file));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *, Backend &backend, QObject *) {
+            QCOMPARE(backend.saveProblem(), QString("unreadable"));
+            QCOMPARE(backend.saveDetail(), QString("There is a folder in its place."));
+        });
+        QVERIFY(QDir().rmdir(file));
+        QVERIFY(write(file, "mine"));
+        QVERIFY(QFile::setPermissions(file, QFile::Permissions()));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *, Backend &backend, QObject *) {
+            QCOMPARE(backend.saveDetail(), QString("Permission was denied."));
+        });
+        // A Lean that isn't a program can't be started, for the same reason.
+        const QString lean = data.filePath("lean");
+        QVERIFY(write(lean, "#!/nowhere/at/all\n"));
+        QVERIFY(QFile::setPermissions(lean, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
+        withWindow(data.filePath("Other.lean"), lean, [&](QQuickWindow *, Backend &backend, QObject *) {
+            QTRY_COMPARE(backend.lean(), QString("failed"));
+            QCOMPARE(backend.leanDetail(), QString("It can't be found."));
+        });
+    }
+
+    // What an input method (for Japanese, or a dead key) sends: text being
+    // composed, which isn't in the document yet, and then the text itself.
+    void inputMethodsCompose() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean");
+        QVERIFY(write(file, "-- "));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *, Backend &, QObject *editor) {
+            const auto compose = [&](const QString &preedit, const QString &commit = {}) {
+                QInputMethodEvent event(preedit, {});
+                event.setCommitString(commit);
+                QCoreApplication::sendEvent(editor, &event);
+            };
+            compose("に");
+            compose("にほ");
+            // An autosave in the middle writes none of it.
+            QTest::qWait(900);
+            QCOMPARE(contents(file), QString("-- "));
+            compose({}, "日本");
+            QTRY_COMPARE(contents(file), QString("-- 日本"));
+            // Symbols by name work through one too, key by key.
+            for (const QChar c : QString(" \\to "))
+                compose({}, c);
+            QTRY_COMPARE(contents(file), QString("-- 日本 → "));
+            compose("x");
+            compose({});
+            QCOMPARE(editor->property("text").toString(), QString("-- 日本 → "));
+            // Between characters like the ones typed, and over a selection.
+            editor->setProperty("text", "\\o x");
+            editor->setProperty("cursorPosition", 0);
+            for (const QChar c : QString("\\to "))
+                compose({}, c);
+            QTRY_COMPARE(editor->property("text").toString(), QString("→ \\o x"));
+            QVERIFY(QMetaObject::invokeMethod(editor, "select", Q_ARG(int, 5), Q_ARG(int, 6)));
+            for (const QChar c : QString("\\N "))
+                compose({}, c);
+            QTRY_COMPARE(editor->property("text").toString(), QString("→ \\o ℕ "));
+            editor->setProperty("text", "-- 日本 → ");
+            QCOMPARE(editor->property("text").toString(), QString("-- 日本 → "));
+        });
+    }
+
+    void codeReadsLeftToRightInEveryLanguage() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean");
+        // The comment is Arabic, and long enough to push the code off the left
+        // edge were it laid out from the right.
+        QVERIFY(write(file, "-- برهان\n  · rfl\nexample"));
+        const auto restore = qScopeGuard([] { QGuiApplication::setLayoutDirection(Qt::LeftToRight); });
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *editor) {
+            QCOMPARE(QGuiApplication::layoutDirection(), Qt::RightToLeft);
+            const auto x = [](QObject *text, int position) {
+                QRectF at;
+                QMetaObject::invokeMethod(text, "positionToRectangle", Q_RETURN_ARG(QRectF, at), Q_ARG(int, position));
+                return at.x();
+            };
+            // The indentation is there, and the dot before its tactic.
+            const int line = 9;
+            const auto inOrder = [&] {
+                return x(editor, line) < x(editor, line + 2) && x(editor, line + 2) < x(editor, line + 4)
+                    && x(editor, 0) == x(editor, line) && x(editor, 0) < x(editor, 2);
+            };
+            QVERIFY(inOrder());
+            type(window, "s");
+            QVERIFY(inOrder());
+            // A goal of nothing but symbols, too.
+            editor->setProperty("text", "-- برهان\nexample : 1 = 1 := by\n  decide");
+            editor->setProperty("cursorPosition", 38);
+            QTRY_VERIFY(!backend.goals().isEmpty());
+            auto *goal = item(window->contentItem(), "goal");
+            goal->setProperty("text", "⊢ 1 = 2");
+            QVERIFY(x(goal, 0) < x(goal, 6));
+        }, "ar");
     }
 
     void typingWithoutAPauseIsSaved() {

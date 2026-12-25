@@ -97,6 +97,7 @@ ApplicationWindow {
                     Label {
                         Layout.fillWidth: true
                         text: backend.saveProblem === "changed" && backend.saveDetail === "nottext" ? qsTr("The changed scratch file isn't UTF-8 text, so it can't be loaded.")
+                            : backend.saveProblem === "changed" && backend.saveDetail === "restored" ? qsTr("Omaproof closed before this text was saved, and the scratch file holds another version. Nothing is saved until you pick one.")
                             : backend.saveProblem === "changed" && backend.saveDetail !== "" ? qsTr("The changed scratch file can't be loaded. %1").arg(backend.saveDetail)
                             : backend.saveProblem === "changed" ? qsTr("Another program changed the scratch file. Nothing is saved until you pick a version.")
                             : backend.saveProblem === "nottext" ? qsTr("The scratch file isn't UTF-8 text, so it is left alone and nothing is saved.")
@@ -119,17 +120,18 @@ ApplicationWindow {
                         PlainButton {
                             id: keepMine
                             objectName: "keepMine"
-                            visible: backend.saveProblem === "changed" || backend.saveProblem === "failed"
+                            visible: backend.saveProblem !== ""
+                            readonly property bool unread: backend.saveProblem === "nottext" || backend.saveProblem === "unreadable"
                             highlighted: true
                             text: backend.saveProblem === "changed" ? qsTr("Keep this text") : qsTr("Try again")
-                            onClicked: backend.keepMine()
+                            onClicked: unread ? editor.replaceText(backend.readAgain()) : backend.keepMine()
                         }
                         PlainButton {
                             id: quitAnyway
                             objectName: "quitAnyway"
                             visible: backend.saveProblem !== ""
                             text: qsTr("Quit without saving")
-                            onClicked: { win.leaving = true; win.close() }
+                            onClicked: { backend.discard(); win.leaving = true; win.close() }
                         }
                     }
                 }

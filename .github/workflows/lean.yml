@@ -1,0 +1,42 @@
+name: Lean
+
+# The tests, and then the app's Lean client against the real Lean, which no
+# Arch package provides: elan installs it here, as it does for users.
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  lean:
+    name: Test against Lean
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install what building and testing need
+        run: pacman -Syu --noconfirm --needed base-devel cmake git dbus qt6-base qt6-declarative qt6-svg ttf-dejavu
+
+      - uses: actions/checkout@v4
+
+      - name: Set up a user and a locale like a desktop's
+        # Root can read any file, so tests about unreadable ones need an ordinary user.
+        run: |
+          useradd -m tester
+          chown -R tester .
+          sed -i 's/^#en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen
+          locale-gen
+
+      - name: Install Lean
+        run: su tester -c 'curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:stable && ~/.elan/bin/lean --version'
+
+      - name: Test
+        run: su tester -c 'LANG=en_US.UTF-8 dbus-run-session -- bin/test'
+
+      - name: Check against the real Lean
+        run: su tester -c 'LANG=en_US.UTF-8 QT_QPA_PLATFORM=offscreen build/real_lean_check'

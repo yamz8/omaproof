@@ -35,6 +35,8 @@ signals:
 
 private:
     void changed(int position, int removed, int added);
+    void remember(int position);
+    void narrow(int *position, int *removed, int *added) const;
     void process();
     void expand(int length, bool moveCursor = true);
     void clear();
@@ -48,6 +50,9 @@ private:
     QPointer<QTextDocument> m_document;
     // The backslash, kept in place by the document as text before it changes.
     QTextCursor m_start;
+    // The line last typed in, as it was then.
+    QString m_line;
+    int m_lineStart = 0;
     int m_end = -1, m_cursor = 0;
     bool m_editing = false, m_queued = false;
 };

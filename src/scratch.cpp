@@ -6,13 +6,15 @@
 #include <QSaveFile>
 #include <QStringDecoder>
 
+#include <cerrno>
+
 bool Scratch::read(QByteArray *bytes, bool *exists) {
     QFile file(m_path);
     *exists = file.exists();
     if (!*exists)
         return true;
     if (!file.open(QIODevice::ReadOnly)) {
-        m_error = file.errorString();
+        m_error = QFileInfo(m_path).isDir() ? qt_error_string(EISDIR) : file.errorString();
         return false;
     }
     *bytes = file.readAll();

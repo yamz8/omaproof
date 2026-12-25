@@ -58,6 +58,30 @@ private slots:
         QCOMPARE(server.state(), LeanServer::State::Ready);
     }
 
+    // With $OMAPROOF_PROJECT naming a Lake project that has Mathlib built.
+    void checksAgainstMathlib() {
+        const QString project = qEnvironmentVariable("OMAPROOF_PROJECT");
+        if (project.isEmpty())
+            QSKIP("OMAPROOF_PROJECT names no project with Mathlib");
+        LeanServer server;
+        LeanServer::Goals goals;
+        QList<LeanServer::Diagnostic> diagnostics;
+        connect(&server, &LeanServer::goalsChanged, [&](const auto &now) { goals = now; });
+        connect(&server, &LeanServer::diagnosticsChanged, [&](const auto &now) { diagnostics = now; });
+        const QString text = "import Mathlib\n\nexample (a b : ℝ) : 2 * a * b ≤ a ^ 2 + b ^ 2 := by\n"
+                             "  nlinarith [sq_nonneg (a - b)]\n";
+        server.start(LeanServer::findLean(), project + "/Scratch.lean", text);
+        server.requestGoals(3, 2);
+        QTRY_VERIFY_WITH_TIMEOUT(goals.goals.size() == 1, 300000);
+        QVERIFY2(goals.goals[0].contains("a b : ℝ"), qPrintable(goals.goals[0]));
+        QTRY_VERIFY_WITH_TIMEOUT(!server.busy(), 60000);
+        QVERIFY2(diagnostics.isEmpty(), qPrintable(diagnostics.isEmpty() ? QString() : diagnostics[0].text));
+        // One that is false is refused.
+        server.setText(QString(text).replace("≤", "<"));
+        QTRY_VERIFY_WITH_TIMEOUT(!diagnostics.isEmpty() && !server.busy(), 60000);
+        QCOMPARE(diagnostics[0].severity, 1);
+    }
+
     void servesALakeProject() {
         QTemporaryDir dir;
         QFile lakefile(dir.filePath("lakefile.toml"));
