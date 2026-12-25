@@ -66,7 +66,7 @@
   "Type symbols by name: %1": "Digite símbolos pelo nome: %1",
   "Undo": "Desfazer",
   "Warning on line %1": "Aviso na linha %1",
-  "Write →, ∀ and ℕ by name": "Escrever →, ∀ e ℕ pelo nome",
+  "Write →, ∀ and ∧ by name": "Escrever →, ∀ e ∧ pelo nome",
   "Your text is safe. Lean couldn't be started:": "Seu texto está seguro. Não foi possível iniciar o Lean:",
   "Your text is safe. Lean didn't say why it stopped.": "Seu texto está seguro. O Lean não informou por que parou.",
   "Your text is safe. This is the last thing Lean said:": "Seu texto está seguro. Esta foi a última coisa que o Lean disse:"

@@ -194,12 +194,19 @@ private slots:
 
             auto *banner = item(window->contentItem(), "saveBanner");
             QVERIFY(banner->isVisible());
-            // The refused quit left the keyboard on the first answer.
+            // The refused quit left the keyboard on the answer that loses nothing here.
+            QVERIFY(item(banner, "keepMine")->hasActiveFocus());
+            QTest::keyClick(window, Qt::Key_Tab);
             QVERIFY(item(banner, "takeTheirs")->hasActiveFocus());
             QTest::keyClick(window, Qt::Key_Return);
             QVERIFY(editor->property("activeFocus").toBool());
             QCOMPARE(editor->property("text").toString(), QString("theirs"));
             QVERIFY(backend.saveProblem().isEmpty());
+            // What was typed here can still be had back.
+            QTest::keyClick(window, Qt::Key_Z, Qt::ControlModifier);
+            QCOMPARE(editor->property("text").toString(), QString("mine!"));
+            QTest::keyClick(window, Qt::Key_Z, Qt::ControlModifier | Qt::ShiftModifier);
+            QCOMPARE(editor->property("text").toString(), QString("theirs"));
             type(window, "?");
             QTRY_COMPARE(contents(file).size(), 7);
             QTest::keyClick(window, Qt::Key_Q, Qt::ControlModifier);
@@ -216,7 +223,6 @@ private slots:
             type(window, "!");
             QTRY_COMPARE(backend.saveProblem(), QString("changed"));
             QTest::keyClick(window, Qt::Key_F6);
-            QTest::keyClick(window, Qt::Key_Tab);
             QVERIFY(item(window->contentItem(), "keepMine")->hasActiveFocus());
             QTest::keyClick(window, Qt::Key_Return);
             QCOMPARE(contents(file), QString("mine!"));
@@ -439,6 +445,95 @@ private slots:
             goal->setProperty("text", "⊢ 1 = 2");
             QVERIFY(x(goal, 0) < x(goal, 6));
         }, "ar");
+    }
+
+    void anotherProgramsVersionLoadsWhenNothingIsUnsaved() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean");
+        QVERIFY(write(file, "one"));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *editor) {
+            QVERIFY(write(file, "two"));
+            QTRY_COMPARE(editor->property("text").toString(), QString("two"));
+            // Replaced rather than written into, as editors do it, and again.
+            QVERIFY(write(file + "~", "three") && QFile::remove(file) && QFile::rename(file + "~", file));
+            QTRY_COMPARE(editor->property("text").toString(), QString("three"));
+            QVERIFY(backend.saveProblem().isEmpty());
+            QTest::keyClick(window, Qt::Key_End);
+            type(window, "!");
+            QTRY_COMPARE(contents(file), QString("three!"));
+            QVERIFY(backend.saveProblem().isEmpty());
+        });
+    }
+
+    void theEditorAnswersItsOtherKeys() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean");
+        QVERIFY(write(file, QByteArray("short\n").repeated(200)));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *editor) {
+            const auto line = [&] { return backend.lineOf(editor->property("cursorPosition").toInt()); };
+            auto *flick = editor->parent()->parent();
+            QTest::keyClick(window, Qt::Key_Home, Qt::ControlModifier);
+            QTest::keyClick(window, Qt::Key_PageDown);
+            const int page = line();
+            QVERIFY(page > 10 && page < 60);
+            QTest::keyClick(window, Qt::Key_PageDown, Qt::ShiftModifier);
+            QCOMPARE(editor->property("selectedText").toString().count(QChar('\n')), line() - page);
+            QTest::keyClick(window, Qt::Key_PageUp);
+            QTest::keyClick(window, Qt::Key_PageUp);
+            QCOMPARE(line(), 1);
+            for (int i = 0; i < 12; ++i)
+                QTest::keyClick(window, Qt::Key_PageDown);
+            QCOMPARE(line(), 201);
+
+            // A long line scrolls sideways, and the next one back.
+            type(window, QString(100, 'x'));
+            QTRY_VERIFY(flick->property("contentX").toReal() > 0);
+            QTest::keyClick(window, Qt::Key_Return);
+            type(window, "  ab");
+            QTRY_COMPARE(flick->property("contentX").toReal(), 0.0);
+
+            // Two Returns end the indentation; Backspace takes a step of it.
+            editor->setProperty("text", "x := by");
+            QTest::keyClick(window, Qt::Key_End);
+            QTest::keyClick(window, Qt::Key_Return);
+            QCOMPARE(editor->property("text").toString(), QString("x := by\n  "));
+            QTest::keyClick(window, Qt::Key_Return);
+            QCOMPARE(editor->property("text").toString(), QString("x := by\n\n"));
+            type(window, "   ");
+            QTest::keyClick(window, Qt::Key_Backspace);
+            QCOMPARE(editor->property("text").toString(), QString("x := by\n\n  "));
+            QTest::keyClick(window, Qt::Key_Backspace);
+            QCOMPARE(editor->property("text").toString(), QString("x := by\n\n"));
+        });
+    }
+
+    void goalsSayWhenTheyAreOld() {
+        QTemporaryDir data;
+        withWindow(data.filePath("Scratch.lean"), FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *editor) {
+            QTRY_VERIFY(!backend.waiting());
+            // Never answered.
+            editor->setProperty("text", "slow := by");
+            QTRY_VERIFY(backend.waiting());
+            QVERIFY(!backend.goals().isEmpty());
+            backend.startLean();
+            QTRY_COMPARE(backend.lean(), QString("ready"));
+            QCOMPARE(item(window->contentItem(), "noGoals")->property("text").toString(), QString("Checking…"));
+            editor->setProperty("text", "quick := by");
+            QTRY_VERIFY(!backend.waiting() && !backend.goals().isEmpty());
+        });
+    }
+
+    void typingRightAfterTheHelpIsHeard() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean");
+        QVERIFY(write(file, ""));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &, QObject *editor) {
+            QTest::keyClick(window, Qt::Key_F1);
+            QTRY_VERIFY(window->findChild<QObject *>("help")->property("opened").toBool());
+            QTest::keyClick(window, Qt::Key_Escape);
+            type(window, "abc");
+            QCOMPARE(editor->property("text").toString(), QString("abc"));
+        });
     }
 
     void typingWithoutAPauseIsSaved() {

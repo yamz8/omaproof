@@ -63,7 +63,7 @@
   "Type symbols by name: %1": "Sisesta sümboleid nime järgi: %1",
   "Undo": "Võta tagasi",
   "Warning on line %1": "Hoiatus real %1",
-  "Write →, ∀ and ℕ by name": "Sisesta →, ∀ ja ℕ nime järgi",
+  "Write →, ∀ and ∧ by name": "Sisesta →, ∀ ja ∧ nime järgi",
   "Your text is safe. Lean couldn't be started:": "Sinu tekst on alles. Leani ei saanud käivitada:",
   "Your text is safe. Lean didn't say why it stopped.": "Sinu tekst on alles. Lean ei öelnud, miks see peatus.",
   "Your text is safe. This is the last thing Lean said:": "Sinu tekst on alles. Leani viimane teade oli:"

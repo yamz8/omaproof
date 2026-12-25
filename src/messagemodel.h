@@ -28,6 +28,7 @@ public:
     int start(int row) const;
     // The next (1) or previous (-1) message from a position, going around; -1 without any.
     int from(int position, int direction) const;
+    int on(int line) const;
     // Start, end and severity of those that begin between two positions. Only
     // the first line of a long range counts.
     QVariantList between(int from, int to) const;

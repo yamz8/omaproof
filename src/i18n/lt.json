@@ -66,7 +66,7 @@
   "Type symbols by name: %1": "Rašykite simbolius pagal pavadinimą: %1",
   "Undo": "Atšaukti",
   "Warning on line %1": "Įspėjimas %1 eilutėje",
-  "Write →, ∀ and ℕ by name": "Rašyti →, ∀ ir ℕ pagal pavadinimą",
+  "Write →, ∀ and ∧ by name": "Rašyti →, ∀ ir ∧ pagal pavadinimą",
   "Your text is safe. Lean couldn't be started:": "Jūsų tekstas saugus. „Lean“ paleisti nepavyko:",
   "Your text is safe. Lean didn't say why it stopped.": "Jūsų tekstas saugus. „Lean“ nepranešė, kodėl sustojo.",
   "Your text is safe. This is the last thing Lean said:": "Jūsų tekstas saugus. Štai paskutinis „Lean“ pranešimas:"

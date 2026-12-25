@@ -66,7 +66,7 @@
   "Type symbols by name: %1": "Scrieți simbolurile folosind numele lor: %1",
   "Undo": "Anulează",
   "Warning on line %1": "Avertisment la linia %1",
-  "Write →, ∀ and ℕ by name": "Scrie →, ∀ și ℕ folosind numele lor",
+  "Write →, ∀ and ∧ by name": "Scrie →, ∀ și ∧ folosind numele lor",
   "Your text is safe. Lean couldn't be started:": "Textul dvs. este în siguranță. Lean nu a putut fi pornit:",
   "Your text is safe. Lean didn't say why it stopped.": "Textul dvs. este în siguranță. Lean nu a spus de ce s-a oprit.",
   "Your text is safe. This is the last thing Lean said:": "Textul dvs. este în siguranță. Acesta este ultimul mesaj de la Lean:"

@@ -63,7 +63,7 @@
   "Type symbols by name: %1": "Sláðu inn tákn með heiti: %1",
   "Undo": "Afturkalla",
   "Warning on line %1": "Viðvörun í línu %1",
-  "Write →, ∀ and ℕ by name": "Skrifa →, ∀ og ℕ með heiti",
+  "Write →, ∀ and ∧ by name": "Skrifa →, ∀ og ∧ með heiti",
   "Your text is safe. Lean couldn't be started:": "Textinn þinn er öruggur. Ekki tókst að ræsa Lean:",
   "Your text is safe. Lean didn't say why it stopped.": "Textinn þinn er öruggur. Lean sagði ekki hvers vegna það stöðvaðist.",
   "Your text is safe. This is the last thing Lean said:": "Textinn þinn er öruggur. Þetta er það síðasta sem Lean sagði:"

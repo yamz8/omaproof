@@ -63,7 +63,7 @@
   "Type symbols by name: %1": "සංකේත නමින් ලියන්න: %1",
   "Undo": "පෙරසේ කරන්න",
   "Warning on line %1": "%1 පේළියේ අනතුරු ඇඟවීමක්",
-  "Write →, ∀ and ℕ by name": "→, ∀ සහ ℕ නමින් ලියන්න",
+  "Write →, ∀ and ∧ by name": "→, ∀ සහ ∧ නමින් ලියන්න",
   "Your text is safe. Lean couldn't be started:": "ඔබේ පෙළ සුරක්ෂිතයි. Lean ආරම්භ කළ නොහැකි විය:",
   "Your text is safe. Lean didn't say why it stopped.": "ඔබේ පෙළ සුරක්ෂිතයි. Lean නැවතුණේ ඇයිදැයි එය පැවසුවේ නැත.",
   "Your text is safe. This is the last thing Lean said:": "ඔබේ පෙළ සුරක්ෂිතයි. Lean අවසන් වරට පැවසුවේ මෙයයි:"

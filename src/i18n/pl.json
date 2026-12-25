@@ -69,7 +69,7 @@
   "Type symbols by name: %1": "Wpisuj symbole, używając ich nazw: %1",
   "Undo": "Cofnij",
   "Warning on line %1": "Ostrzeżenie w wierszu %1",
-  "Write →, ∀ and ℕ by name": "Wpisz →, ∀ i ℕ za pomocą nazw",
+  "Write →, ∀ and ∧ by name": "Wpisz →, ∀ i ∧ za pomocą nazw",
   "Your text is safe. Lean couldn't be started:": "Twój tekst jest bezpieczny. Nie udało się uruchomić Lean:",
   "Your text is safe. Lean didn't say why it stopped.": "Twój tekst jest bezpieczny. Lean nie podał, dlaczego się zatrzymał.",
   "Your text is safe. This is the last thing Lean said:": "Twój tekst jest bezpieczny. Oto ostatni komunikat od Lean:"

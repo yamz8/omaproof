@@ -60,7 +60,7 @@
   "Type symbols by name: %1": "按名称输入符号：%1",
   "Undo": "撤销",
   "Warning on line %1": "第 %1 行有警告",
-  "Write →, ∀ and ℕ by name": "按名称输入 →, ∀, ℕ",
+  "Write →, ∀ and ∧ by name": "按名称输入 →, ∀, ∧",
   "Your text is safe. Lean couldn't be started:": "你的文本是安全的。无法启动 Lean：",
   "Your text is safe. Lean didn't say why it stopped.": "你的文本是安全的。Lean 没有说明停止的原因。",
   "Your text is safe. This is the last thing Lean said:": "你的文本是安全的。以下是 Lean 最后的输出："

@@ -69,7 +69,7 @@
   "Type symbols by name: %1": "Вводите символы по имени: %1",
   "Undo": "Отменить",
   "Warning on line %1": "Предупреждение в строке %1",
-  "Write →, ∀ and ℕ by name": "Вводить →, ∀ и ℕ по имени",
+  "Write →, ∀ and ∧ by name": "Вводить →, ∀ и ∧ по имени",
   "Your text is safe. Lean couldn't be started:": "Ваш текст в безопасности. Не удалось запустить Lean:",
   "Your text is safe. Lean didn't say why it stopped.": "Ваш текст в безопасности. Lean не сообщил, почему остановился.",
   "Your text is safe. This is the last thing Lean said:": "Ваш текст в безопасности. Вот последнее, что сообщил Lean:"

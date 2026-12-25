@@ -10,6 +10,8 @@ Popup {
     modal: true
     focus: true
     padding: 24
+    // At once: keys typed while it faded out would be lost.
+    exit: Transition {}
     background: Rectangle {
         color: theme.background
         border.color: theme.colors.selection
@@ -44,7 +46,7 @@ Popup {
 
             Repeater {
                 model: [
-                    { keys: "\\to  \\forall  \\N", action: qsTr("Write →, ∀ and ℕ by name") },
+                    { keys: "\\to  \\forall  \\and", action: qsTr("Write →, ∀ and ∧ by name") },
                     { keys: "Tab", action: qsTr("Finish a symbol, or indent") },
                     { keys: "Shift+Tab", action: qsTr("Outdent") },
                     { keys: "F8", action: qsTr("Next message") },

@@ -60,7 +60,7 @@
   "Type symbols by name: %1": "Gõ ký hiệu bằng tên: %1",
   "Undo": "Hoàn tác",
   "Warning on line %1": "Cảnh báo ở dòng %1",
-  "Write →, ∀ and ℕ by name": "Gõ →, ∀ và ℕ bằng tên",
+  "Write →, ∀ and ∧ by name": "Gõ →, ∀ và ∧ bằng tên",
   "Your text is safe. Lean couldn't be started:": "Văn bản của bạn vẫn an toàn. Không thể khởi động Lean:",
   "Your text is safe. Lean didn't say why it stopped.": "Văn bản của bạn vẫn an toàn. Lean không cho biết vì sao nó dừng.",
   "Your text is safe. This is the last thing Lean said:": "Văn bản của bạn vẫn an toàn. Đây là thông báo cuối cùng của Lean:"

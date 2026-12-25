@@ -66,7 +66,7 @@
   "Type symbols by name: %1": "Unosite simbole po imenu: %1",
   "Undo": "Poništi",
   "Warning on line %1": "Upozorenje u retku %1",
-  "Write →, ∀ and ℕ by name": "Unesi →, ∀ i ℕ po imenu",
+  "Write →, ∀ and ∧ by name": "Unesi →, ∀ i ∧ po imenu",
   "Your text is safe. Lean couldn't be started:": "Vaš je tekst na sigurnom. Lean nije moguće pokrenuti:",
   "Your text is safe. Lean didn't say why it stopped.": "Vaš je tekst na sigurnom. Lean nije naveo zašto se zaustavio.",
   "Your text is safe. This is the last thing Lean said:": "Vaš je tekst na sigurnom. Ovo je posljednje što je Lean javio:"

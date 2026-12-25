@@ -60,7 +60,7 @@
   "Type symbols by name: %1": "이름으로 기호 입력: %1",
   "Undo": "실행 취소",
   "Warning on line %1": "%1번째 줄 경고",
-  "Write →, ∀ and ℕ by name": "→, ∀, ℕ 기호를 이름으로 입력",
+  "Write →, ∀ and ∧ by name": "→, ∀, ∧ 기호를 이름으로 입력",
   "Your text is safe. Lean couldn't be started:": "텍스트는 안전합니다. Lean을 시작할 수 없었습니다:",
   "Your text is safe. Lean didn't say why it stopped.": "텍스트는 안전합니다. Lean이 왜 중지되었는지 알리지 않았습니다.",
   "Your text is safe. This is the last thing Lean said:": "텍스트는 안전합니다. Lean의 마지막 출력:"

@@ -60,7 +60,7 @@
   "Type symbols by name: %1": "記号は名前で入力できます：%1",
   "Undo": "元に戻す",
   "Warning on line %1": "%1行目の警告",
-  "Write →, ∀ and ℕ by name": "→, ∀, ℕを名前で入力",
+  "Write →, ∀ and ∧ by name": "→, ∀, ∧を名前で入力",
   "Your text is safe. Lean couldn't be started:": "テキストは無事です。Leanを起動できませんでした：",
   "Your text is safe. Lean didn't say why it stopped.": "テキストは無事です。Leanが停止した理由は不明です。",
   "Your text is safe. This is the last thing Lean said:": "テキストは無事です。Leanの最後の出力："

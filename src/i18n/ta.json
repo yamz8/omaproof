@@ -63,7 +63,7 @@
   "Type symbols by name: %1": "குறியீடுகளைப் பெயரால் உள்ளிடவும்: %1",
   "Undo": "செயல்தவிர்",
   "Warning on line %1": "வரி %1 இல் எச்சரிக்கை",
-  "Write →, ∀ and ℕ by name": "→, ∀, ℕ ஆகியவற்றைப் பெயரால் எழுது",
+  "Write →, ∀ and ∧ by name": "→, ∀, ∧ ஆகியவற்றைப் பெயரால் எழுது",
   "Your text is safe. Lean couldn't be started:": "உங்கள் உரை பாதுகாப்பாக உள்ளது. Lean ஐத் தொடங்க முடியவில்லை:",
   "Your text is safe. Lean didn't say why it stopped.": "உங்கள் உரை பாதுகாப்பாக உள்ளது. Lean ஏன் நின்றது என்று அது கூறவில்லை.",
   "Your text is safe. This is the last thing Lean said:": "உங்கள் உரை பாதுகாப்பாக உள்ளது. Lean கடைசியாகக் கூறியது:"

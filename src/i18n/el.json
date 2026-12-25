@@ -63,7 +63,7 @@
   "Type symbols by name: %1": "Πληκτρολογήστε σύμβολα με το όνομά τους: %1",
   "Undo": "Αναίρεση",
   "Warning on line %1": "Προειδοποίηση στη γραμμή %1",
-  "Write →, ∀ and ℕ by name": "Πληκτρολόγηση των →, ∀ και ℕ με το όνομά τους",
+  "Write →, ∀ and ∧ by name": "Πληκτρολόγηση των →, ∀ και ∧ με το όνομά τους",
   "Your text is safe. Lean couldn't be started:": "Το κείμενό σας είναι ασφαλές. Δεν ήταν δυνατή η εκκίνηση του Lean:",
   "Your text is safe. Lean didn't say why it stopped.": "Το κείμενό σας είναι ασφαλές. Το Lean δεν ανέφερε γιατί σταμάτησε.",
   "Your text is safe. This is the last thing Lean said:": "Το κείμενό σας είναι ασφαλές. Το τελευταίο που ανέφερε το Lean:"

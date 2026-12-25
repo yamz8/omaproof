@@ -32,7 +32,7 @@ ApplicationWindow {
 
     // The buttons a problem brings, which the editor's Tab doesn't reach.
     function focusButtons() {
-        const first = [takeTheirs, keepMine, quitAnyway].find(button => button.visible)
+        const first = [keepMine, takeTheirs, quitAnyway].find(button => button.visible)
         if (first)
             first.forceActiveFocus(Qt.TabFocusReason)
         else if (!leanRuns)
@@ -111,13 +111,6 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         spacing: 10
                         PlainButton {
-                            id: takeTheirs
-                            objectName: "takeTheirs"
-                            visible: backend.saveProblem === "changed"
-                            text: qsTr("Load the file")
-                            onClicked: editor.replaceText(backend.takeTheirs())
-                        }
-                        PlainButton {
                             id: keepMine
                             objectName: "keepMine"
                             visible: backend.saveProblem !== ""
@@ -125,6 +118,13 @@ ApplicationWindow {
                             highlighted: true
                             text: backend.saveProblem === "changed" ? qsTr("Keep this text") : qsTr("Try again")
                             onClicked: unread ? editor.replaceText(backend.readAgain()) : backend.keepMine()
+                        }
+                        PlainButton {
+                            id: takeTheirs
+                            objectName: "takeTheirs"
+                            visible: backend.saveProblem === "changed"
+                            text: qsTr("Load the file")
+                            onClicked: editor.replaceText(backend.takeTheirs())
                         }
                         PlainButton {
                             id: quitAnyway

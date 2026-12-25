@@ -63,7 +63,7 @@
   "Type symbols by name: %1": "Въвеждайте символи по име: %1",
   "Undo": "Отмени",
   "Warning on line %1": "Предупреждение на ред %1",
-  "Write →, ∀ and ℕ by name": "Въвеждане на →, ∀ и ℕ по име",
+  "Write →, ∀ and ∧ by name": "Въвеждане на →, ∀ и ∧ по име",
   "Your text is safe. Lean couldn't be started:": "Текстът ви е в безопасност. Lean не можа да се стартира:",
   "Your text is safe. Lean didn't say why it stopped.": "Текстът ви е в безопасност. Lean не съобщи защо е спрял.",
   "Your text is safe. This is the last thing Lean said:": "Текстът ви е в безопасност. Ето последното, което съобщи Lean:"

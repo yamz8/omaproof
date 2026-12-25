@@ -63,7 +63,7 @@
   "Type symbols by name: %1": "Simgeleri adlarıyla yazın: %1",
   "Undo": "Geri al",
   "Warning on line %1": "%1. satırda uyarı",
-  "Write →, ∀ and ℕ by name": "→, ∀ ve ℕ simgelerini adıyla yaz",
+  "Write →, ∀ and ∧ by name": "→, ∀ ve ∧ simgelerini adıyla yaz",
   "Your text is safe. Lean couldn't be started:": "Metniniz güvende. Lean başlatılamadı:",
   "Your text is safe. Lean didn't say why it stopped.": "Metniniz güvende. Lean neden durduğunu bildirmedi.",
   "Your text is safe. This is the last thing Lean said:": "Metniniz güvende. Lean'in son söylediği:"

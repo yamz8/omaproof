@@ -69,7 +69,7 @@
   "Type symbols by name: %1": "Вводьте символи за назвою: %1",
   "Undo": "Скасувати",
   "Warning on line %1": "Попередження в рядку %1",
-  "Write →, ∀ and ℕ by name": "Вводити →, ∀ і ℕ за назвою",
+  "Write →, ∀ and ∧ by name": "Вводити →, ∀ і ∧ за назвою",
   "Your text is safe. Lean couldn't be started:": "Ваш текст у безпеці. Не вдалося запустити Lean:",
   "Your text is safe. Lean didn't say why it stopped.": "Ваш текст у безпеці. Lean не повідомив, чому зупинився.",
   "Your text is safe. This is the last thing Lean said:": "Ваш текст у безпеці. Ось останнє, що повідомив Lean:"

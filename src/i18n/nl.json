@@ -63,7 +63,7 @@
   "Type symbols by name: %1": "Typ symbolen op naam: %1",
   "Undo": "Ongedaan maken",
   "Warning on line %1": "Waarschuwing op regel %1",
-  "Write →, ∀ and ℕ by name": "→, ∀ en ℕ op naam typen",
+  "Write →, ∀ and ∧ by name": "→, ∀ en ∧ op naam typen",
   "Your text is safe. Lean couldn't be started:": "Je tekst is veilig. Lean kon niet worden gestart:",
   "Your text is safe. Lean didn't say why it stopped.": "Je tekst is veilig. Lean heeft niet gemeld waarom het is gestopt.",
   "Your text is safe. This is the last thing Lean said:": "Je tekst is veilig. Dit is het laatste wat Lean meldde:"

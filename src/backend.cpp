@@ -5,6 +5,7 @@
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QSaveFile>
+#include <QQuickItem>
 #include <QStandardPaths>
 #include <QTextBlock>
 #include <QTextOption>
@@ -24,6 +25,7 @@ Backend::Backend(Theme *theme, const QString &file, QObject *parent)
             setDiagnostics({});
             m_goals = {};
             emit goalsChanged();
+            setWaiting(true);
         }
         watchForLean();
         emit leanChanged();
@@ -31,6 +33,8 @@ Backend::Backend(Theme *theme, const QString &file, QObject *parent)
     connect(&m_server, &LeanServer::progressChanged, this, &Backend::progressChanged);
     connect(&m_server, &LeanServer::diagnosticsChanged, this, &Backend::setDiagnostics);
     connect(&m_server, &LeanServer::goalsChanged, this, [this](const LeanServer::Goals &goals) {
+        m_late.stop();
+        setWaiting(false);
         if (goals == m_goals)
             return;
         m_goals = goals;
@@ -50,6 +54,16 @@ Backend::Backend(Theme *theme, const QString &file, QObject *parent)
         else
             watchForLean();
     });
+
+    // An answer usually comes too soon for the last one to need dimming.
+    m_late.setSingleShot(true);
+    m_late.setInterval(700);
+    connect(&m_late, &QTimer::timeout, this, [this] { setWaiting(true); });
+    m_written.setSingleShot(true);
+    m_written.setInterval(200);
+    connect(&m_file, &QFileSystemWatcher::fileChanged, &m_written, qOverload<>(&QTimer::start));
+    connect(&m_file, &QFileSystemWatcher::directoryChanged, &m_written, qOverload<>(&QTimer::start));
+    connect(&m_written, &QTimer::timeout, this, &Backend::lookAtFile);
 
     // A burst of typing is one edit to Lean, and one write to the disk.
     m_sync.setSingleShot(true);
@@ -78,7 +92,7 @@ QString Backend::lean() const {
 
 QString Backend::load() {
     m_example = "-- " + tr("Put the cursor in a proof to see its goals.") + "\n-- "
-                + tr("Type symbols by name: %1").arg("\\to →, \\and ∧, \\N ℕ") + "\n\n"
+                + tr("Type symbols by name: %1").arg("\\to →, \\and ∧, \\forall ∀") + "\n\n"
                 "theorem swap (p q : Prop) (h : p ∧ q) : q ∧ p := by\n"
                 "  constructor\n"
                 "  · exact h.right\n"
@@ -139,6 +153,7 @@ void Backend::attach(QQuickTextDocument *document) {
 
 void Backend::opened() {
     m_save.stop();
+    watchFile();
     if (m_restored)
         save();
     else
@@ -194,6 +209,8 @@ void Backend::sync() {
         return;
     m_server.setText(text());
     const QTextBlock block = m_document->findBlock(m_cursor);
+    if (!m_late.isActive())
+        m_late.start();
     m_server.requestGoals(std::max(0, block.blockNumber()), std::max(0, m_cursor - block.position()));
 }
 
@@ -250,6 +267,7 @@ bool Backend::save() {
         m_saved = now;
         discard();
         setSaveProblem({});
+        watchFile();
         return true;
     case Scratch::Result::Changed:
         setSaveProblem("changed");
@@ -325,6 +343,46 @@ QString Backend::readAgain() {
     return now;
 }
 
+void Backend::setWaiting(bool waiting) {
+    if (waiting == m_waiting)
+        return;
+    m_waiting = waiting;
+    emit waitingChanged();
+}
+
+// Programs replace a file as often as they write into it, so its folder is
+// watched along with it.
+void Backend::watchFile() {
+    for (const QString &path : {m_scratch.path(), QFileInfo(m_scratch.path()).absolutePath()})
+        if (QFileInfo::exists(path) && !m_file.files().contains(path) && !m_file.directories().contains(path))
+            m_file.addPath(path);
+}
+
+// With something unsaved here, the next save finds the other version and asks.
+void Backend::lookAtFile() {
+    watchFile();
+    QString theirs;
+    Scratch now(m_scratch.path());
+    if (!m_document || !m_saveProblem.isEmpty() || text() != m_saved
+        || now.load(&theirs) != Scratch::Result::Ok || !now.exists() || theirs.replace("\r\n", "\n") == m_saved)
+        return;
+    m_scratch = now;
+    m_saved = theirs;
+    emit fileChanged(theirs);
+}
+
+void Backend::replace(const QString &text) {
+    if (!m_document || text == this->text())
+        return;
+    // TextEdit draws only what is on screen of a long text it was given whole,
+    // but of one edited in, every line, unless told.
+    if (auto *item = qobject_cast<QQuickItem *>(m_document->parent()))
+        item->setFlag(QQuickItem::ItemObservesViewport, true);
+    QTextCursor cursor(m_document);
+    cursor.select(QTextCursor::Document);
+    cursor.insertText(text);
+}
+
 int Backend::positionAt(int line, int column) const {
     const QTextBlock block = m_document->findBlockByNumber(line);
     return block.isValid() ? block.position() + std::min(column, block.length() - 1) : m_document->characterCount() - 1;
@@ -360,6 +418,13 @@ int Backend::newline(int start, int end) {
     start = cursor.selectionStart();
     const QTextBlock block = m_document->findBlock(start);
     const QString before = block.text().left(start - block.position());
+    // Return on a line of nothing but indentation is done with it.
+    if (!cursor.hasSelection() && !before.isEmpty() && block.text().trimmed().isEmpty()) {
+        cursor.setPosition(block.position());
+        cursor.setPosition(block.position() + block.length() - 1, QTextCursor::KeepAnchor);
+        cursor.insertText("\n");
+        return cursor.position();
+    }
     qsizetype spaces = 0;
     while (spaces < before.size() && before[spaces] == ' ')
         ++spaces;
@@ -376,6 +441,18 @@ int Backend::newline(int start, int end) {
         }
     cursor.insertText("\n" + indent);
     return cursor.position();
+}
+
+bool Backend::backspace(int start, int end) {
+    const QTextBlock block = m_document->findBlock(start);
+    const int column = start - block.position();
+    if (start != end || column < 2 || !block.text().left(column).trimmed().isEmpty())
+        return false;
+    QTextCursor cursor(m_document);
+    cursor.setPosition(start);
+    cursor.setPosition(start - (column % 2 ? 1 : 2), QTextCursor::KeepAnchor);
+    cursor.removeSelectedText();
+    return true;
 }
 
 // A selection ending at a line's start doesn't reach into that line.

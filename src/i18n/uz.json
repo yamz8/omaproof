@@ -63,7 +63,7 @@
   "Type symbols by name: %1": "Belgilarni nomi bilan yozing: %1",
   "Undo": "Ortga qaytarish",
   "Warning on line %1": "%1-qatorda ogohlantirish",
-  "Write →, ∀ and ℕ by name": "→, ∀ va ℕ belgilarini nomi bilan yozish",
+  "Write →, ∀ and ∧ by name": "→, ∀ va ∧ belgilarini nomi bilan yozish",
   "Your text is safe. Lean couldn't be started:": "Matningiz xavfsiz. Lean dasturini ishga tushirib boʻlmadi:",
   "Your text is safe. Lean didn't say why it stopped.": "Matningiz xavfsiz. Lean nega toʻxtaganini aytmadi.",
   "Your text is safe. This is the last thing Lean said:": "Matningiz xavfsiz. Lean oxirgi marta shuni aytdi:"

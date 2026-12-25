@@ -63,7 +63,7 @@
   "Type symbols by name: %1": "Skriv symboler med deras namn: %1",
   "Undo": "Ångra",
   "Warning on line %1": "Varning på rad %1",
-  "Write →, ∀ and ℕ by name": "Skriv →, ∀ och ℕ med deras namn",
+  "Write →, ∀ and ∧ by name": "Skriv →, ∀ och ∧ med deras namn",
   "Your text is safe. Lean couldn't be started:": "Din text är i säkerhet. Lean kunde inte startas:",
   "Your text is safe. Lean didn't say why it stopped.": "Din text är i säkerhet. Lean angav inte varför det stannade.",
   "Your text is safe. This is the last thing Lean said:": "Din text är i säkerhet. Det här är det sista Lean sa:"

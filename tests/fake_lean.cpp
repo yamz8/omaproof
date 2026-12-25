@@ -83,6 +83,8 @@ int main() {
         } else if (method == "$/lean/plainGoal") {
             const QJsonObject position = params.value("position").toObject();
             const int line = position.value("line").toInt(), column = position.value("character").toInt();
+            if (text.contains("slow"))
+                continue;
             if (text.contains("busy") && !refused) {
                 refused = true;
                 send({{"id", id}, {"error", QJsonObject{{"code", -32801}, {"message", "content modified"}}}});

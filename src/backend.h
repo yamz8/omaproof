@@ -28,6 +28,8 @@ class Backend : public QObject {
     Q_PROPERTY(QString chosenLean READ chosenLean NOTIFY leanChanged)
     Q_PROPERTY(bool busy READ busy NOTIFY progressChanged)
     Q_PROPERTY(bool crashed READ crashed NOTIFY progressChanged)
+    // The goals shown are of an earlier text or place, or there are none yet.
+    Q_PROPERTY(bool waiting READ waiting NOTIFY waitingChanged)
     Q_PROPERTY(bool inProof READ inProof NOTIFY goalsChanged)
     Q_PROPERTY(QStringList goals READ goals NOTIFY goalsChanged)
     Q_PROPERTY(QString expected READ expected NOTIFY goalsChanged)
@@ -53,6 +55,7 @@ public:
     QString chosenLean() const { return qEnvironmentVariable("OMAPROOF_LEAN"); }
     bool busy() const { return m_server.busy(); }
     bool crashed() const { return m_server.crashed(); }
+    bool waiting() const { return m_waiting; }
     bool inProof() const { return m_goals.inProof; }
     QStringList goals() const { return m_goals.goals; }
     QString expected() const { return m_goals.expected; }
@@ -82,18 +85,25 @@ public:
     // Lets go of what isn't saved, as the user leaves without it.
     Q_INVOKABLE void discard();
 
+    // Puts another text in the editor's place, as one edit that can be undone.
+    Q_INVOKABLE void replace(const QString &text);
+
     Q_INVOKABLE int lineOf(int position) const;
     Q_INVOKABLE int positionOfLine(int line) const;
     Q_INVOKABLE int lineCount() const;
 
     // Each returns where the cursor goes, or -1 to leave it alone.
     Q_INVOKABLE int newline(int start, int end);
+    // Takes away one step of indentation; false when that isn't what is before the cursor.
+    Q_INVOKABLE bool backspace(int start, int end);
     Q_INVOKABLE int tab(int start, int end);
     Q_INVOKABLE void outdent(int start, int end);
     Q_INVOKABLE void toggleComment(int start, int end);
     // The next (1) or previous (-1) message's row, and where a row's text is.
     Q_INVOKABLE int messageFrom(int position, int direction) const { return m_messages.from(position, direction); }
     Q_INVOKABLE int messageStart(int row) const { return m_messages.start(row); }
+    // The first message on a line, or -1.
+    Q_INVOKABLE int messageOn(int line) const { return m_messages.on(line); }
     // What to mark in the lines on screen.
     Q_INVOKABLE QVariantList marks(int firstLine, int lastLine) const;
 
@@ -108,6 +118,9 @@ signals:
     void leanChanged();
     void progressChanged();
     void goalsChanged();
+    void waitingChanged();
+    // Another program wrote the file, and there was nothing unsaved here.
+    void fileChanged(const QString &text);
     void messagesChanged();
     void saveProblemChanged();
     void cursorMoved(int position);
@@ -118,6 +131,9 @@ private:
     int lastLineOf(int start, int end) const;
     void sync();
     static QString reason(const QString &system);
+    void setWaiting(bool waiting);
+    void watchFile();
+    void lookAtFile();
     void putAside(const QString &text);
     void setSaveProblem(const QString &problem, const QString &detail = {});
     void setDiagnostics(const QList<LeanServer::Diagnostic> &diagnostics);
@@ -138,7 +154,9 @@ private:
     QString m_asidePath;
     bool m_aside = false, m_restored = false;
     int m_cursor = 0;
-    QTimer m_sync, m_save, m_installed;
+    bool m_waiting = true;
+    QTimer m_sync, m_save, m_installed, m_late, m_written;
+    QFileSystemWatcher m_file;
     QByteArray m_toolchains;
     QFileSystemWatcher m_installs;
     QString m_saveProblem, m_saveDetail;

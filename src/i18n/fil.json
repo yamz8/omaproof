@@ -63,7 +63,7 @@
   "Type symbols by name: %1": "I-type ang mga simbolo ayon sa pangalan: %1",
   "Undo": "I-undo",
   "Warning on line %1": "Babala sa linya %1",
-  "Write →, ∀ and ℕ by name": "Isulat ang →, ∀ at ℕ ayon sa pangalan",
+  "Write →, ∀ and ∧ by name": "Isulat ang →, ∀ at ∧ ayon sa pangalan",
   "Your text is safe. Lean couldn't be started:": "Ligtas ang teksto mo. Hindi masimulan ang Lean:",
   "Your text is safe. Lean didn't say why it stopped.": "Ligtas ang teksto mo. Hindi sinabi ng Lean kung bakit ito huminto.",
   "Your text is safe. This is the last thing Lean said:": "Ligtas ang teksto mo. Ito ang huling sinabi ng Lean:"

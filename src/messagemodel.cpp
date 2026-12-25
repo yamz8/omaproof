@@ -83,6 +83,13 @@ int MessageModel::start(int row) const {
     return row >= 0 && row < m_messages.size() ? m_messages[row].start.position() : -1;
 }
 
+int MessageModel::on(int line) const {
+    for (int row = 0; row < m_messages.size(); ++row)
+        if (m_messages[row].line == line)
+            return row;
+    return -1;
+}
+
 int MessageModel::from(int position, int direction) const {
     const int size = int(m_messages.size());
     if (direction > 0) {

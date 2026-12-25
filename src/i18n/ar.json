@@ -75,7 +75,7 @@
   "Type symbols by name: %1": "اكتب الرموز بأسمائها: %1",
   "Undo": "تراجع",
   "Warning on line %1": "تحذير في السطر %1",
-  "Write →, ∀ and ℕ by name": "كتابة →, ∀ وℕ بأسمائها",
+  "Write →, ∀ and ∧ by name": "كتابة →, ∀ و∧ بأسمائها",
   "Your text is safe. Lean couldn't be started:": "نصك في أمان. تعذّر تشغيل Lean:",
   "Your text is safe. Lean didn't say why it stopped.": "نصك في أمان. لم يذكر Lean سبب توقفه.",
   "Your text is safe. This is the last thing Lean said:": "نصك في أمان. هذا آخر ما قاله Lean:"

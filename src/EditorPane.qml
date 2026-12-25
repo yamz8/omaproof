@@ -45,8 +45,19 @@ Item {
     // Another version of the text, keeping the cursor about where it was.
     function replaceText(text) {
         const position = area.cursorPosition
-        area.text = text
+        backend.replace(text)
         area.cursorPosition = Math.min(position, area.length)
+    }
+
+    // A screenful up (-1) or down (1).
+    function page(direction, select) {
+        const from = area.cursorRectangle
+        const y = from.y + from.height / 2 + direction * Math.max(from.height, flick.height - 2 * from.height)
+        const position = y < 0 ? 0 : y > area.contentHeight + area.topPadding ? area.length : area.positionAt(from.x, y)
+        if (select)
+            area.moveCursorSelection(position)
+        else
+            area.cursorPosition = position
     }
 
     function updateLines() {
@@ -71,6 +82,7 @@ Item {
         target: backend
         function onCursorMoved(position) { area.cursorPosition = position }
         function onMessagesChanged() { pane.revision++ }
+        function onFileChanged(text) { pane.replaceText(text) }
     }
 
     FontMetrics {
@@ -155,6 +167,11 @@ Item {
             onCursorPositionChanged: backend.setCursor(cursorPosition)
             onTextChanged: { backend.leftToRight(textDocument); pane.revision++ }
             onContentHeightChanged: pane.updateLines()
+            // After a long line, back to where the lines begin once the cursor fits there.
+            onCursorRectangleChanged: {
+                if (flick.contentX > 0 && cursorRectangle.x + cursorRectangle.width + rightPadding <= flick.width)
+                    flick.contentX = 0
+            }
 
             Repeater {
                 objectName: "underlines"
@@ -183,6 +200,10 @@ Item {
                     position = backend.tab(area.selectionStart, area.selectionEnd)
                 else if (event.key === Qt.Key_Backtab)
                     backend.outdent(area.selectionStart, area.selectionEnd)
+                else if (event.key === Qt.Key_PageUp || event.key === Qt.Key_PageDown)
+                    pane.page(event.key === Qt.Key_PageUp ? -1 : 1, event.modifiers & Qt.ShiftModifier)
+                else if (event.key === Qt.Key_Backspace && backend.backspace(area.selectionStart, area.selectionEnd))
+                    position = -1
                 else
                     return
                 event.accepted = true

@@ -66,7 +66,7 @@
   "Type symbols by name: %1": "Zadávejte symboly názvem: %1",
   "Undo": "Zpět",
   "Warning on line %1": "Varování na řádku %1",
-  "Write →, ∀ and ℕ by name": "Zadat →, ∀ a ℕ názvem",
+  "Write →, ∀ and ∧ by name": "Zadat →, ∀ a ∧ názvem",
   "Your text is safe. Lean couldn't be started:": "Váš text je v bezpečí. Lean se nepodařilo spustit:",
   "Your text is safe. Lean didn't say why it stopped.": "Váš text je v bezpečí. Lean nesdělil, proč se zastavil.",
   "Your text is safe. This is the last thing Lean said:": "Váš text je v bezpečí. Toto je poslední, co Lean sdělil:"

@@ -18,7 +18,7 @@ The scratch file is `~/.local/share/omaproof/Scratch.lean`. Text that can't be s
 
 ## Symbols
 
-Type a backslash and a name: `\forall` becomes ∀, `\to` becomes →, `\N` becomes ℕ. A name turns into its symbol once nothing longer could follow, or at the next character that isn't part of it. The names are those of Lean's VS Code extension.
+Type a backslash and a name: `\forall` becomes ∀, `\to` becomes →, `\and` becomes ∧. A name turns into its symbol once nothing longer could follow, or at the next character that isn't part of it. The names are those of Lean's VS Code extension. Some of the symbols, such as ℕ, mean something only with Mathlib; plain Lean calls that one `Nat`.
 
 ## Shortcuts
 
@@ -26,6 +26,7 @@ Type a backslash and a name: `\forall` becomes ∀, `\to` becomes →, `\N` beco
 | --- | --- |
 | Tab | Finish a symbol, or indent |
 | Shift+Tab | Outdent |
+| Page Up / Page Down | Move a screenful |
 | F8 / Shift+F8 | Next / previous message |
 | Alt+Up / Alt+Down | Scroll the goals |
 | F6 | Go to the buttons, when there are any |

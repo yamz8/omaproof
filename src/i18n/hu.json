@@ -63,7 +63,7 @@
   "Type symbols by name: %1": "Szimbólumok beírása név szerint: %1",
   "Undo": "Visszavonás",
   "Warning on line %1": "Figyelmeztetés a(z) %1. sorban",
-  "Write →, ∀ and ℕ by name": "→, ∀ és ℕ beírása név szerint",
+  "Write →, ∀ and ∧ by name": "→, ∀ és ∧ beírása név szerint",
   "Your text is safe. Lean couldn't be started:": "A szövege biztonságban van. A Leant nem sikerült elindítani:",
   "Your text is safe. Lean didn't say why it stopped.": "A szövege biztonságban van. A Lean nem közölte, miért állt le.",
   "Your text is safe. This is the last thing Lean said:": "A szövege biztonságban van. A Lean utolsó üzenete:"

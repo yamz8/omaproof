@@ -66,7 +66,7 @@
   "Type symbols by name: %1": "אפשר להקליד סמלים לפי שם: %1",
   "Undo": "ביטול",
   "Warning on line %1": "אזהרה בשורה %1",
-  "Write →, ∀ and ℕ by name": "כתיבת →, ∀ ו־ℕ לפי שם",
+  "Write →, ∀ and ∧ by name": "כתיבת →, ∀ ו־∧ לפי שם",
   "Your text is safe. Lean couldn't be started:": "הטקסט שלך לא אבד. לא ניתן היה להפעיל את Lean:",
   "Your text is safe. Lean didn't say why it stopped.": "הטקסט שלך לא אבד. Lean לא מסר למה נעצר.",
   "Your text is safe. This is the last thing Lean said:": "הטקסט שלך לא אבד. זה הדבר האחרון ש־Lean מסר:"

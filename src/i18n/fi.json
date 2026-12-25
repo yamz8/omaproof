@@ -63,7 +63,7 @@
   "Type symbols by name: %1": "Kirjoita symbolit nimellä: %1",
   "Undo": "Kumoa",
   "Warning on line %1": "Varoitus rivillä %1",
-  "Write →, ∀ and ℕ by name": "Kirjoita →, ∀ ja ℕ nimellä",
+  "Write →, ∀ and ∧ by name": "Kirjoita →, ∀ ja ∧ nimellä",
   "Your text is safe. Lean couldn't be started:": "Tekstisi on turvassa. Leania ei voitu käynnistää:",
   "Your text is safe. Lean didn't say why it stopped.": "Tekstisi on turvassa. Lean ei kertonut, miksi se pysähtyi.",
   "Your text is safe. This is the last thing Lean said:": "Tekstisi on turvassa. Lean ilmoitti viimeksi:"

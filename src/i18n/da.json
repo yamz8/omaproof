@@ -63,7 +63,7 @@
   "Type symbols by name: %1": "Skriv symboler ved navn: %1",
   "Undo": "Fortryd",
   "Warning on line %1": "Advarsel på linje %1",
-  "Write →, ∀ and ℕ by name": "Skriv →, ∀ og ℕ ved navn",
+  "Write →, ∀ and ∧ by name": "Skriv →, ∀ og ∧ ved navn",
   "Your text is safe. Lean couldn't be started:": "Din tekst er i sikkerhed. Lean kunne ikke startes:",
   "Your text is safe. Lean didn't say why it stopped.": "Din tekst er i sikkerhed. Lean sagde ikke, hvorfor det stoppede.",
   "Your text is safe. This is the last thing Lean said:": "Din tekst er i sikkerhed. Dette er det sidste, Lean sagde:"

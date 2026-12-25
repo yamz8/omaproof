@@ -60,7 +60,7 @@
   "Type symbols by name: %1": "พิมพ์สัญลักษณ์ด้วยชื่อ: %1",
   "Undo": "เลิกทำ",
   "Warning on line %1": "คำเตือนที่บรรทัด %1",
-  "Write →, ∀ and ℕ by name": "พิมพ์ →, ∀ และ ℕ ด้วยชื่อ",
+  "Write →, ∀ and ∧ by name": "พิมพ์ →, ∀ และ ∧ ด้วยชื่อ",
   "Your text is safe. Lean couldn't be started:": "ข้อความของคุณปลอดภัย แต่เริ่ม Lean ไม่ได้:",
   "Your text is safe. Lean didn't say why it stopped.": "ข้อความของคุณปลอดภัย Lean ไม่ได้แจ้งสาเหตุที่หยุดทำงาน",
   "Your text is safe. This is the last thing Lean said:": "ข้อความของคุณปลอดภัย นี่คือสิ่งสุดท้ายที่ Lean แจ้งไว้:"

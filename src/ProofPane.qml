@@ -13,6 +13,18 @@ Item {
     signal typed(string text)
     signal clicked()
 
+    // The messages follow the cursor, to the first about its line.
+    function follow() {
+        const row = backend.messageOn(currentLine)
+        if (row >= 0)
+            showMessage(row)
+    }
+    onCurrentLineChanged: follow()
+    Connections {
+        target: backend
+        function onMessagesChanged() { pane.follow() }
+    }
+
     function showMessage(row) { messages.positionViewAtIndex(row, ListView.Contain) }
     function scrollGoals(direction) {
         const view = goalsView
@@ -99,6 +111,8 @@ Item {
                 y: 16
                 width: goalsView.width - 40
                 spacing: 10
+                // Goals of an earlier text or place, until Lean has these.
+                opacity: backend.waiting && (backend.goals.length > 0 || backend.expected !== "") ? 0.4 : 1
 
                 Heading {
                     objectName: "goalsHeading"
@@ -108,8 +122,8 @@ Item {
                     objectName: "noGoals"
                     Layout.fillWidth: true
                     visible: backend.goals.length === 0
-                    text: backend.inProof ? qsTr("No goals left here.") : qsTr("The cursor isn't in a tactic proof.")
-                    color: backend.inProof ? theme.foreground : theme.secondary
+                    text: backend.waiting ? qsTr("Checking…") : backend.inProof ? qsTr("No goals left here.") : qsTr("The cursor isn't in a tactic proof.")
+                    color: backend.inProof && !backend.waiting ? theme.foreground : theme.secondary
                     font.pixelSize: theme.textSize + 2
                     horizontalAlignment: Text.AlignLeft
                     wrapMode: Text.Wrap

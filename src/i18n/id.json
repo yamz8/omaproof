@@ -60,7 +60,7 @@
   "Type symbols by name: %1": "Ketik simbol dengan namanya: %1",
   "Undo": "Urungkan",
   "Warning on line %1": "Peringatan di baris %1",
-  "Write →, ∀ and ℕ by name": "Tulis →, ∀ dan ℕ dengan namanya",
+  "Write →, ∀ and ∧ by name": "Tulis →, ∀ dan ∧ dengan namanya",
   "Your text is safe. Lean couldn't be started:": "Teks Anda aman. Lean tidak dapat dijalankan:",
   "Your text is safe. Lean didn't say why it stopped.": "Teks Anda aman. Lean tidak memberi tahu alasannya berhenti.",
   "Your text is safe. This is the last thing Lean said:": "Teks Anda aman. Ini pesan terakhir dari Lean:"

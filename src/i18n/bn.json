@@ -63,7 +63,7 @@
   "Type symbols by name: %1": "নাম দিয়ে প্রতীক লিখুন: %1",
   "Undo": "পূর্বাবস্থায় ফেরান",
   "Warning on line %1": "লাইন %1-এ সতর্কতা",
-  "Write →, ∀ and ℕ by name": "নাম দিয়ে →, ∀ ও ℕ লিখুন",
+  "Write →, ∀ and ∧ by name": "নাম দিয়ে →, ∀ ও ∧ লিখুন",
   "Your text is safe. Lean couldn't be started:": "আপনার লেখা নিরাপদ আছে। Lean চালু করা যায়নি:",
   "Your text is safe. Lean didn't say why it stopped.": "আপনার লেখা নিরাপদ আছে। Lean কেন থেমেছে তা জানায়নি।",
   "Your text is safe. This is the last thing Lean said:": "আপনার লেখা নিরাপদ আছে। Lean-এর শেষ বার্তা:"

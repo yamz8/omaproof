@@ -66,7 +66,7 @@
   "Type symbols by name: %1": "Escriviu els símbols pel nom: %1",
   "Undo": "Desfés",
   "Warning on line %1": "Avís a la línia %1",
-  "Write →, ∀ and ℕ by name": "Escriu →, ∀ i ℕ pel nom",
+  "Write →, ∀ and ∧ by name": "Escriu →, ∀ i ∧ pel nom",
   "Your text is safe. Lean couldn't be started:": "El vostre text està segur. No s'ha pogut iniciar el Lean:",
   "Your text is safe. Lean didn't say why it stopped.": "El vostre text està segur. El Lean no ha dit per què s'ha aturat.",
   "Your text is safe. This is the last thing Lean said:": "El vostre text està segur. Això és l'últim que ha dit el Lean:"

@@ -63,7 +63,7 @@
   "Type symbols by name: %1": "प्रतीक नाम से लिखें: %1",
   "Undo": "पूर्ववत करें",
   "Warning on line %1": "पंक्ति %1 पर चेतावनी",
-  "Write →, ∀ and ℕ by name": "→, ∀ और ℕ को नाम से लिखें",
+  "Write →, ∀ and ∧ by name": "→, ∀ और ∧ को नाम से लिखें",
   "Your text is safe. Lean couldn't be started:": "आपका टेक्स्ट सुरक्षित है। Lean शुरू नहीं हो सका:",
   "Your text is safe. Lean didn't say why it stopped.": "आपका टेक्स्ट सुरक्षित है। Lean ने रुकने का कारण नहीं बताया।",
   "Your text is safe. This is the last thing Lean said:": "आपका टेक्स्ट सुरक्षित है। Lean का आखिरी संदेश यह था:"

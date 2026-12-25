@@ -63,7 +63,7 @@
   "Type symbols by name: %1": "نمادها را با نامشان بنویسید: %1",
   "Undo": "واگرد",
   "Warning on line %1": "هشدار در خط %1",
-  "Write →, ∀ and ℕ by name": "نوشتن →, ∀ و ℕ با نامشان",
+  "Write →, ∀ and ∧ by name": "نوشتن →, ∀ و ∧ با نامشان",
   "Your text is safe. Lean couldn't be started:": "متن شما از دست نرفته است. اجرای Lean ممکن نشد:",
   "Your text is safe. Lean didn't say why it stopped.": "متن شما از دست نرفته است. Lean دلیل توقفش را نگفت.",
   "Your text is safe. This is the last thing Lean said:": "متن شما از دست نرفته است. این آخرین پیام Lean است:"
