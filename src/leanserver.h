@@ -1,0 +1,87 @@
+#pragma once
+
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QObject>
+#include <QProcess>
+#include <QStringList>
+
+// Talks to Lean's own language server (`lean --server`, or `lake serve` in a
+// Lake project) over stdio: LSP, plus Lean's requests for the goals at a
+// position. It holds one document and knows nothing of the window.
+class LeanServer : public QObject {
+    Q_OBJECT
+
+public:
+    enum class State { Missing, Starting, Ready, Failed };
+
+    // Zero-based lines and UTF-16 columns, as LSP counts them, which is how
+    // QTextDocument counts too.
+    struct Diagnostic {
+        int startLine = 0, startColumn = 0, endLine = 0, endColumn = 0;
+        int severity = 1; // 1 error, 2 warning, 3 information, 4 hint
+        QString text;
+    };
+
+    // The goals at a position. Outside a tactic proof there are none to speak
+    // of, which isn't the same as a proof with none left.
+    struct Goals {
+        bool inProof = false;
+        QStringList goals;
+        QString expected;
+        bool operator==(const Goals &o) const {
+            return inProof == o.inProof && goals == o.goals && expected == o.expected;
+        }
+    };
+
+    explicit LeanServer(QObject *parent = nullptr);
+    ~LeanServer() override;
+
+    // Lean's executable: $OMAPROOF_LEAN if set, else on the PATH, else where
+    // elan and mise put it, since the launcher's PATH may have neither.
+    static QString findLean();
+
+    // Starts, or starts over, on the file's text.
+    void start(const QString &lean, const QString &file, const QString &text);
+    void setText(const QString &text);
+    void requestGoals(int line, int column);
+
+    State state() const { return m_state; }
+    // What Lean last said on stderr: a download's progress, or why it stopped.
+    QString detail() const { return m_detail; }
+    bool busy() const { return m_busy; }
+    // Lean's worker crashed on the text; the next edit starts a new one.
+    bool crashed() const { return m_crashed; }
+
+signals:
+    void stateChanged();
+    void progressChanged();
+    void diagnosticsChanged(const QList<LeanServer::Diagnostic> &diagnostics);
+    void goalsChanged(const LeanServer::Goals &goals);
+
+private:
+    void stop();
+    void setState(State state, const QString &detail = {});
+    void setProgress(bool busy, bool crashed);
+    int request(const QString &method, const QJsonObject &params);
+    void notify(const QString &method, const QJsonObject &params);
+    void send(QJsonObject message);
+    void read();
+    void readErrors();
+    void handle(const QJsonObject &message);
+    void openDocument();
+    void askGoals();
+    void cancelGoals();
+
+    QProcess *m_process = nullptr;
+    State m_state = State::Missing;
+    QString m_detail;
+    QByteArray m_buffer, m_errors;
+    QString m_uri, m_text;
+    int m_version = 0, m_nextId = 0;
+    int m_initializeId = -1, m_goalId = -1, m_termId = -1;
+    int m_line = 0, m_column = 0;
+    bool m_wantsGoals = false;
+    Goals m_pending;
+    bool m_busy = false, m_crashed = false;
+};

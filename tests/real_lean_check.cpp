@@ -1,0 +1,75 @@
+// The app's Lean client against the Lean that is installed.
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include "leanserver.h"
+
+class RealLeanCheck : public QObject {
+    Q_OBJECT
+
+private slots:
+    void init() { QVERIFY2(!LeanServer::findLean().isEmpty(), "Install Lean to run this check"); }
+
+    void checksAProof() {
+        QTemporaryDir dir;
+        LeanServer server;
+        QList<LeanServer::Diagnostic> diagnostics;
+        LeanServer::Goals goals;
+        connect(&server, &LeanServer::diagnosticsChanged, [&](const auto &list) { diagnostics = list; });
+        connect(&server, &LeanServer::goalsChanged, [&](const auto &now) { goals = now; });
+        const QString proof = "theorem swap (p q : Prop) (h : p ∧ q) : q ∧ p := by\n  constructor\n  · exact h.right\n  · exact h.left\n";
+        server.start(LeanServer::findLean(), dir.filePath("Scratch.lean"), proof);
+        server.requestGoals(1, 13);
+        QTRY_VERIFY_WITH_TIMEOUT(goals.goals.size() == 2, 30000);
+        QVERIFY2(goals.goals[0].contains("⊢ q"), qPrintable(goals.goals[0]));
+        QTRY_VERIFY_WITH_TIMEOUT(!server.busy(), 10000);
+        QVERIFY(diagnostics.isEmpty());
+
+        // At the end of the last tactic there is nothing left to prove.
+        server.requestGoals(3, 16);
+        QTRY_VERIFY_WITH_TIMEOUT(goals.inProof && goals.goals.isEmpty(), 10000);
+
+        // Edits in quick succession, as typing makes them.
+        QString text = proof;
+        for (const QChar c : QString("\nexample : 1 = 2 := by\n  decide\n")) {
+            text += c;
+            server.setText(text);
+            server.requestGoals(6, 2);
+            QTest::qWait(10);
+        }
+        QTRY_VERIFY_WITH_TIMEOUT(!diagnostics.isEmpty() && !server.busy(), 15000);
+        QCOMPARE(diagnostics[0].severity, 1);
+        QCOMPARE(diagnostics[0].startLine, 6);
+        QTRY_COMPARE_WITH_TIMEOUT(goals.goals, QStringList{"⊢ 1 = 2"}, 10000);
+
+        // The type expected inside a term.
+        server.setText("example : Nat := id 3\n");
+        server.requestGoals(0, 20);
+        QTRY_VERIFY_WITH_TIMEOUT(goals.expected.contains("Nat") && !goals.inProof, 10000);
+
+        // A changed import starts Lean's worker over.
+        server.setText("import Lean\n" + text);
+        server.requestGoals(2, 13);
+        QTRY_VERIFY_WITH_TIMEOUT(goals.goals.size() == 2, 30000);
+        server.setText("import Mathlib\n" + text);
+        QTRY_VERIFY_WITH_TIMEOUT(!diagnostics.isEmpty() && diagnostics[0].text.contains("Mathlib"), 20000);
+        QCOMPARE(server.state(), LeanServer::State::Ready);
+    }
+
+    void servesALakeProject() {
+        QTemporaryDir dir;
+        QFile lakefile(dir.filePath("lakefile.toml"));
+        QVERIFY(lakefile.open(QIODevice::WriteOnly));
+        lakefile.write("name = \"scratch\"\n");
+        lakefile.close();
+        LeanServer server;
+        LeanServer::Goals goals;
+        connect(&server, &LeanServer::goalsChanged, [&](const auto &now) { goals = now; });
+        server.start(LeanServer::findLean(), dir.filePath("Scratch.lean"), "example : 1 = 1 := by\n  rfl\n");
+        server.requestGoals(1, 2);
+        QTRY_COMPARE_WITH_TIMEOUT(goals.goals, QStringList{"⊢ 1 = 1"}, 30000);
+    }
+};
+
+QTEST_GUILESS_MAIN(RealLeanCheck)
+#include "real_lean_check.moc"

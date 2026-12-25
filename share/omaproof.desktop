@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Omaproof
+Comment=A scratchpad for Lean proofs
+Comment[da]=En kladdeblok til Lean-beviser
+Exec=omaproof
+Icon=omaproof
+Terminal=false
+Categories=Education;Math;
+Keywords=lean;theorem;proof;math;logic;
+StartupWMClass=omaproof

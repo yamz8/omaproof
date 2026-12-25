@@ -1,0 +1,284 @@
+#include "leanserver.h"
+
+#include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
+#include <QJsonDocument>
+#include <QRegularExpression>
+#include <QStandardPaths>
+#include <QTimer>
+#include <QUrl>
+
+LeanServer::LeanServer(QObject *parent) : QObject(parent) {}
+
+LeanServer::~LeanServer() { stop(); }
+
+QString LeanServer::findLean() {
+    if (qEnvironmentVariableIsSet("OMAPROOF_LEAN")) {
+        const QFileInfo chosen(qEnvironmentVariable("OMAPROOF_LEAN"));
+        return chosen.isFile() && chosen.isExecutable() ? chosen.absoluteFilePath() : QString();
+    }
+    if (const QString lean = QStandardPaths::findExecutable("lean"); !lean.isEmpty())
+        return lean;
+    const QString home = QDir::homePath();
+    return QStandardPaths::findExecutable("lean", {qEnvironmentVariable("ELAN_HOME", home + "/.elan") + "/bin",
+                                                   home + "/.local/share/mise/shims"});
+}
+
+void LeanServer::start(const QString &lean, const QString &file, const QString &text) {
+    stop();
+    m_uri = QUrl::fromLocalFile(file).toString(QUrl::FullyEncoded);
+    m_text = text;
+    m_version = 0;
+    setProgress(false, false);
+    if (lean.isEmpty()) {
+        setState(State::Missing);
+        return;
+    }
+
+    // A folder made into a Lake project (to use Mathlib, say) is served by
+    // lake, which knows where the project's dependencies are.
+    const QDir folder = QFileInfo(file).absoluteDir();
+    const bool project = folder.exists("lakefile.toml") || folder.exists("lakefile.lean");
+    // On the first run nothing is saved yet, so there may be no folder to run in.
+    QDir().mkpath(folder.path());
+    m_process = new QProcess(this);
+    m_process->setWorkingDirectory(folder.path());
+    connect(m_process, &QProcess::readyReadStandardOutput, this, &LeanServer::read);
+    connect(m_process, &QProcess::readyReadStandardError, this, &LeanServer::readErrors);
+    connect(m_process, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart)
+            setState(State::Failed, m_process->errorString());
+    });
+    connect(m_process, &QProcess::finished, this, [this] {
+        readErrors();
+        setProgress(false, false);
+        setState(State::Failed, QString::fromUtf8(m_errors).trimmed());
+    });
+    setState(State::Starting);
+    if (project)
+        m_process->start(QFileInfo(lean).absolutePath() + "/lake", {"serve"});
+    else
+        m_process->start(lean, {"--server"});
+
+    m_initializeId = request("initialize", {
+        {"processId", QCoreApplication::applicationPid()},
+        {"clientInfo", QJsonObject{{"name", "omaproof"}}},
+        {"rootUri", QUrl::fromLocalFile(folder.path()).toString(QUrl::FullyEncoded)},
+        {"capabilities", QJsonObject{{"textDocument", QJsonObject{{"publishDiagnostics", QJsonObject{{"versionSupport", true}}}}}}},
+    });
+}
+
+void LeanServer::stop() {
+    if (!m_process)
+        return;
+    m_process->disconnect(this);
+    if (m_process->state() != QProcess::NotRunning) {
+        // Lean's workers go when their server's input closes; killing it
+        // outright is only for one that doesn't listen.
+        if (m_state == State::Ready) {
+            request("shutdown", {});
+            notify("exit", {});
+        }
+        m_process->closeWriteChannel();
+        if (!m_process->waitForFinished(500)) {
+            m_process->kill();
+            m_process->waitForFinished(500);
+        }
+    }
+    delete m_process;
+    m_process = nullptr;
+    m_buffer.clear();
+    m_errors.clear();
+    m_initializeId = m_goalId = m_termId = -1;
+}
+
+void LeanServer::setState(State state, const QString &detail) {
+    if (state == m_state && detail == m_detail)
+        return;
+    m_state = state;
+    m_detail = detail;
+    emit stateChanged();
+}
+
+void LeanServer::setProgress(bool busy, bool crashed) {
+    if (busy == m_busy && crashed == m_crashed)
+        return;
+    m_busy = busy;
+    m_crashed = crashed;
+    emit progressChanged();
+}
+
+void LeanServer::setText(const QString &text) {
+    if (text == m_text)
+        return;
+    m_text = text;
+    if (m_state != State::Ready)
+        return;
+    // Lean compares the new text with the old itself and keeps what it can,
+    // so the whole text is as good as the edits.
+    notify("textDocument/didChange", {
+        {"textDocument", QJsonObject{{"uri", m_uri}, {"version", ++m_version}}},
+        {"contentChanges", QJsonArray{QJsonObject{{"text", m_text}}}},
+    });
+    setProgress(true, false);
+}
+
+void LeanServer::openDocument() {
+    notify("textDocument/didOpen", {{"textDocument", QJsonObject{
+        {"uri", m_uri}, {"languageId", "lean4"}, {"version", ++m_version}, {"text", m_text}}}});
+    setProgress(true, false);
+}
+
+void LeanServer::requestGoals(int line, int column) {
+    m_line = line;
+    m_column = column;
+    m_wantsGoals = true;
+    if (m_state == State::Ready)
+        askGoals();
+}
+
+void LeanServer::cancelGoals() {
+    for (int *id : {&m_goalId, &m_termId}) {
+        if (*id >= 0)
+            notify("$/cancelRequest", {{"id", *id}});
+        *id = -1;
+    }
+}
+
+void LeanServer::askGoals() {
+    cancelGoals();
+    m_pending = {};
+    const QJsonObject position{{"textDocument", QJsonObject{{"uri", m_uri}}},
+                               {"position", QJsonObject{{"line", m_line}, {"character", m_column}}}};
+    // Lean answers once it has checked the text as far as the position.
+    m_goalId = request("$/lean/plainGoal", position);
+    m_termId = request("$/lean/plainTermGoal", position);
+}
+
+int LeanServer::request(const QString &method, const QJsonObject &params) {
+    const int id = ++m_nextId;
+    send({{"id", id}, {"method", method}, {"params", params}});
+    return id;
+}
+
+void LeanServer::notify(const QString &method, const QJsonObject &params) {
+    send({{"method", method}, {"params", params}});
+}
+
+void LeanServer::send(QJsonObject message) {
+    if (!m_process || m_process->state() == QProcess::NotRunning)
+        return;
+    message.insert("jsonrpc", "2.0");
+    const QByteArray body = QJsonDocument(message).toJson(QJsonDocument::Compact);
+    m_process->write("Content-Length: " + QByteArray::number(body.size()) + "\r\n\r\n" + body);
+}
+
+void LeanServer::readErrors() {
+    if (!m_process)
+        return;
+    static const QRegularExpression escapes("\x1b\\[[0-9;?]*[A-Za-z]");
+    // elan redraws its download progress with carriage returns.
+    m_errors = (m_errors + m_process->readAllStandardError().replace('\r', '\n')).right(4000);
+    m_errors = QString::fromUtf8(m_errors).remove(escapes).toUtf8();
+    if (m_state == State::Starting)
+        setState(State::Starting, QString::fromUtf8(m_errors).trimmed().section('\n', -1).trimmed());
+}
+
+void LeanServer::read() {
+    m_buffer += m_process->readAllStandardOutput();
+    while (true) {
+        const qsizetype end = m_buffer.indexOf("\r\n\r\n");
+        if (end < 0)
+            return;
+        qsizetype length = -1;
+        for (const QByteArray &header : m_buffer.left(end).split('\n'))
+            if (header.trimmed().toLower().startsWith("content-length:"))
+                length = header.mid(header.indexOf(':') + 1).trimmed().toLongLong();
+        if (length < 0) {
+            // Not a message: drop it and carry on at the next header.
+            m_buffer.remove(0, end + 4);
+            continue;
+        }
+        if (m_buffer.size() < end + 4 + length)
+            return;
+        const QByteArray body = m_buffer.mid(end + 4, length);
+        m_buffer.remove(0, end + 4 + length);
+        handle(QJsonDocument::fromJson(body).object());
+    }
+}
+
+void LeanServer::handle(const QJsonObject &message) {
+    const QString method = message.value("method").toString();
+    if (method.isEmpty()) {
+        const int id = message.value("id").toInt(-1);
+        const QJsonObject result = message.value("result").toObject();
+        const QJsonObject error = message.value("error").toObject();
+        if (id < 0)
+            return;
+        if (id == m_initializeId) {
+            m_initializeId = -1;
+            if (!error.isEmpty()) {
+                setState(State::Failed, error.value("message").toString());
+                return;
+            }
+            notify("initialized", {});
+            setState(State::Ready);
+            openDocument();
+            if (m_wantsGoals)
+                askGoals();
+        } else if (id == m_goalId || id == m_termId) {
+            (id == m_goalId ? m_goalId : m_termId) = -1;
+            // The text changed, or Lean started over (an edited import),
+            // while it was working the answer out: ask again.
+            static const QList<int> again{-32801, -32901, -32902};
+            if (again.contains(error.value("code").toInt())) {
+                cancelGoals();
+                QTimer::singleShot(150, m_process, [this] {
+                    if (m_goalId < 0 && m_termId < 0)
+                        askGoals();
+                });
+                return;
+            }
+            if (result.contains("goals")) {
+                m_pending.inProof = true;
+                for (const QJsonValue &goal : result.value("goals").toArray())
+                    m_pending.goals << goal.toString();
+            }
+            if (result.contains("goal"))
+                m_pending.expected = result.value("goal").toString();
+            // Shown together, so the pane doesn't jump between the two.
+            if (m_goalId < 0 && m_termId < 0)
+                emit goalsChanged(m_pending);
+        }
+        return;
+    }
+
+    const QJsonObject params = message.value("params").toObject();
+    if (message.contains("id")) {
+        // Lean asks to register file watchers and to refresh what this app
+        // doesn't show; an empty answer is enough for both.
+        send({{"id", message.value("id")}, {"result", QJsonValue()}});
+    } else if (method == "textDocument/publishDiagnostics") {
+        if (params.value("uri").toString() != m_uri || params.value("version").toInt(m_version) != m_version)
+            return;
+        QList<Diagnostic> diagnostics;
+        for (const QJsonValue &value : params.value("diagnostics").toArray()) {
+            const QJsonObject item = value.toObject(), range = item.value("range").toObject();
+            const QJsonObject start = range.value("start").toObject(), end = range.value("end").toObject();
+            diagnostics << Diagnostic{start.value("line").toInt(), start.value("character").toInt(),
+                                      end.value("line").toInt(),   end.value("character").toInt(),
+                                      item.value("severity").toInt(1), item.value("message").toString().trimmed()};
+        }
+        emit diagnosticsChanged(diagnostics);
+    } else if (method == "$/lean/fileProgress") {
+        const QJsonObject document = params.value("textDocument").toObject();
+        if (document.value("uri").toString() != m_uri || document.value("version").toInt(m_version) != m_version)
+            return;
+        const QJsonArray processing = params.value("processing").toArray();
+        bool crashed = false;
+        for (const QJsonValue &value : processing)
+            crashed = crashed || value.toObject().value("kind").toInt(1) == 2;
+        setProgress(!processing.isEmpty() && !crashed, crashed);
+    }
+}
