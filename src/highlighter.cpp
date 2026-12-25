@@ -1,6 +1,8 @@
 #include "highlighter.h"
 
+#include <QRegularExpression>
 #include <QSet>
+#include <QTextCursor>
 
 namespace {
 
@@ -11,6 +13,8 @@ constexpr int longLine = 2000;
 // Block states: 0 is code, and past it either the depth of nested comments or,
 // from here on, a string left open.
 constexpr int inString = 1000;
+// And from here on a raw string, by the number of # that close it.
+constexpr int inRaw = 2000;
 
 const QSet<QString> &keywords() {
     static const QSet<QString> words{
@@ -38,8 +42,16 @@ Highlighter::Highlighter(QTextDocument *document, Theme *theme) : QSyntaxHighlig
         const QColor before = m_keyword.foreground().color(), comment = m_comment.foreground().color();
         readColors();
         if (before != m_keyword.foreground().color() || comment != m_comment.foreground().color())
-            rehighlight();
+            recolor();
     });
+}
+
+void Highlighter::recolor() {
+    // As one edit, so a long text is laid out again once and not per line.
+    QTextCursor cursor(document());
+    cursor.beginEditBlock();
+    rehighlight();
+    cursor.endEditBlock();
 }
 
 void Highlighter::readColors() {
@@ -59,10 +71,17 @@ void Highlighter::highlightBlock(const QString &text) {
     };
     const int before = std::max(0, previousBlockState());
     int depth = before >= inString ? 0 : before;
-    bool string = before >= inString;
+    bool string = before == inString;
+    int raw = before >= inRaw ? before - inRaw : -1;
+    static const QRegularExpression character(R"re('(?:\\.[^']*|[^\\']{1,2})')re");
+    static const QRegularExpression rawStart(R"re(r(#*)")re");
+    const QRegularExpressionMatch none;
+    auto at = [&](const QRegularExpression &expression, qsizetype from) {
+        return expression.match(text, from, QRegularExpression::NormalMatch, QRegularExpression::AnchorAtOffsetMatchOption);
+    };
     qsizetype i = 0, start = 0;
     const qsizetype size = text.size();
-    while (i < size || depth || string) {
+    while (i < size || depth || string || raw >= 0) {
         if (depth) {
             for (; i < size && depth; ++i) {
                 const QStringView pair = QStringView(text).mid(i, 2);
@@ -89,6 +108,15 @@ void Highlighter::highlightBlock(const QString &text) {
             if (string)
                 break;
         }
+        else if (raw >= 0) {
+            const QString close = '"' + QString(raw, '#');
+            const qsizetype end = text.indexOf(close, i);
+            i = end < 0 ? size : end + close.size();
+            paint(start, i, m_string);
+            if (end < 0)
+                break;
+            raw = -1;
+        }
         if (i >= size)
             break;
         start = i;
@@ -103,6 +131,16 @@ void Highlighter::highlightBlock(const QString &text) {
         } else if (c == '"') {
             string = true;
             ++i;
+        } else if (const auto match = c == '\'' ? at(character, i) : none; match.hasMatch()) {
+            i = match.capturedEnd();
+            paint(start, i, m_string);
+        } else if (const auto match = c == 'r' ? at(rawStart, i) : none; match.hasMatch()) {
+            raw = int(match.capturedLength(1));
+            i = match.capturedEnd();
+        } else if (c == QChar(0xab)) {
+            // A quoted name may hold any word.
+            const qsizetype end = text.indexOf(QChar(0xbb), i);
+            i = end < 0 ? size : end + 1;
         } else if (c.isDigit()) {
             while (i < size && (text[i].isLetterOrNumber() || (text[i] == '.' && i + 1 < size && text[i + 1].isDigit())))
                 ++i;
@@ -128,5 +166,5 @@ void Highlighter::highlightBlock(const QString &text) {
             ++i;
         }
     }
-    setCurrentBlockState(string ? inString : std::min(depth, inString - 1));
+    setCurrentBlockState(raw >= 0 ? inRaw + raw : string ? inString : std::min(depth, inString - 1));
 }

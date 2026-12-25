@@ -76,6 +76,24 @@ private slots:
         }
     }
 
+    void abbreviationsReplaceASelection() {
+        for (const QString &selected : {QString("X"), QString("XYZ")}) {
+            Typist typist;
+            typist.type("a " + selected);
+            typist.cursor.movePosition(QTextCursor::Left, QTextCursor::KeepAnchor, int(selected.size()));
+            QCOMPARE(typist.type("\\to b"), QString("a → b"));
+        }
+    }
+
+    void abbreviationsTieAsTheTableOrders() {
+        const Abbreviations table;
+        QCOMPARE(table.symbol("bi"), QString("⇔"));
+        QCOMPARE(table.symbol("="), QString("≠"));
+        QCOMPARE(table.symbol("["), QString("[$CURSOR]"));
+        QCOMPARE(table.symbol("\\"), QString("\\"));
+        QCOMPARE(table.symbol("\"a"), QString("ä"));
+    }
+
     void abbreviationsFinishOnDemand() {
         Typist typist;
         typist.type("a \\to");
@@ -89,14 +107,16 @@ private slots:
         typist.type("\\to ");
         typist.document.undo();
         QCoreApplication::processEvents();
-        QVERIFY(!typist.document.toPlainText().contains("→"));
+        QCOMPARE(typist.document.toPlainText(), QString("\\to "));
     }
 
     void abbreviationsLeavePastedTextAlone() {
         Typist typist;
-        typist.cursor.insertText("\"\\to\" and \\and ");
+        typist.cursor.insertText("\\to and \\and ");
         QCoreApplication::processEvents();
-        QCOMPARE(typist.document.toPlainText(), QString("\"\\to\" and \\and "));
+        QCOMPARE(typist.document.toPlainText(), QString("\\to and \\and "));
+        typist.type("x ");
+        QCOMPARE(typist.document.toPlainText(), QString("\\to and \\and x "));
     }
 
     void abbreviationsSurviveABackspace() {
@@ -173,6 +193,15 @@ private slots:
         QVERIFY(!colorAt(2, "left").isValid());
         QCOMPARE(colorAt(3, "by"), color("green"));
         QCOMPARE(colorAt(3, "sorry"), color("red"));
+
+        document.setPlainText("def c := '\"' by\ndef d := '\\'' by\ndef r := r\"C:\\\" by\n"
+                              "def s := r#\"a\"b\"# by\ndef «by» h' := by");
+        highlighter.rehighlight();
+        for (int line = 0; line < 4; ++line)
+            QVERIFY2(colorAt(line, "by") == color("accent"), qPrintable(document.findBlockByNumber(line).text() + colorAt(line, "by").name()));
+        QCOMPARE(colorAt(3, "b\"#"), color("green"));
+        QVERIFY(!colorAt(4, "by").isValid());
+        QCOMPARE(colorAt(4, "by", 10), color("accent"));
     }
 };
 

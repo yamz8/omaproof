@@ -53,6 +53,8 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(goals.goals.size() == 2, 30000);
         server.setText("import Mathlib\n" + text);
         QTRY_VERIFY_WITH_TIMEOUT(!diagnostics.isEmpty() && diagnostics[0].text.contains("Mathlib"), 20000);
+        QTRY_VERIFY_WITH_TIMEOUT(!server.busy(), 10000);
+        QVERIFY(!server.crashed());
         QCOMPARE(server.state(), LeanServer::State::Ready);
     }
 

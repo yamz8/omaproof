@@ -22,6 +22,8 @@ public:
     // Expands what has been typed so far, as Tab and Enter do. False when no
     // abbreviation is being typed.
     bool finish();
+    // Leaving a name finishes it too.
+    void setCursor(int position);
 
     // The symbol for a name: its own, or that of the shortest name it begins.
     QString symbol(const QString &name) const;
@@ -34,14 +36,18 @@ signals:
 private:
     void changed(int position, int removed, int added);
     void process();
-    void expand(int length);
+    void expand(int length, bool moveCursor = true);
     void clear();
     QString typed() const;
 
-    QMap<QString, QString> m_table;
+    struct Entry {
+        QString symbol;
+        int order; // Its place in the table, which settles a tie.
+    };
+    QMap<QString, Entry> m_table;
     QPointer<QTextDocument> m_document;
     // The backslash, kept in place by the document as text before it changes.
     QTextCursor m_start;
-    int m_end = -1;
+    int m_end = -1, m_cursor = 0;
     bool m_editing = false, m_queued = false;
 };

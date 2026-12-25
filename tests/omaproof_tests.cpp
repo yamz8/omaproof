@@ -12,9 +12,7 @@
 #include <QRegularExpression>
 #include <QTemporaryDir>
 #include <QtTest>
-#include <functional>
 
-#include "backend.h"
 #include "theme.h"
 #include "translator.h"
 
@@ -28,19 +26,6 @@ bool write(const QString &path, const QByteArray &contents) {
 int lines(const QString &path) {
     QFile file(path);
     return file.open(QIODevice::ReadOnly) ? file.readAll().count('\n') : 0;
-}
-
-// The window's item with this objectName. What a Repeater, ListView or Loader
-// makes isn't a QObject child of the window, so findChild never finds it; walk
-// the items instead. Popups aren't items: find those with findChild.
-QQuickItem *item(QQuickItem *from, const QString &name) {
-    for (auto *child : from->childItems()) {
-        if (child->objectName() == name)
-            return child;
-        if (auto *found = item(child, name))
-            return found;
-    }
-    return nullptr;
 }
 
 // A hyprctl that answers with response.json beside it and counts its calls.
@@ -367,137 +352,6 @@ private slots:
             }
         }
         QVERIFY2(problems.isEmpty(), qPrintable(problems.join('\n')));
-    }
-
-private:
-    // The real window on a temp language, theme and scratch file, with the
-    // fake Lean: `lean` is what $OMAPROOF_LEAN says, and `run` drives it.
-    void withWindow(const QString &file, const QString &lean,
-                    const std::function<void(QQuickWindow *, Backend &, QObject *)> &run) {
-        QTemporaryDir dir;
-        qputenv("OMAPROOF_LEAN", lean.toUtf8());
-        Translator translator(dir.path() + "/language");
-        QCoreApplication::installTranslator(&translator);
-        Theme theme(dir.path());
-        Backend backend(&theme, file);
-
-        QQmlApplicationEngine engine;
-        QStringList warnings;
-        connect(&engine, &QQmlEngine::warnings, this, [&](const QList<QQmlError> &errors) {
-            for (const auto &error : errors)
-                warnings << error.toString();
-        });
-        engine.rootContext()->setContextProperty("translator", &translator);
-        engine.rootContext()->setContextProperty("theme", &theme);
-        engine.rootContext()->setContextProperty("backend", &backend);
-        engine.load(QUrl("qrc:/Main.qml"));
-        QVERIFY(!engine.rootObjects().isEmpty());
-        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
-        QVERIFY(window);
-        QVERIFY(QTest::qWaitForWindowExposed(window));
-        window->requestActivate();
-        QVERIFY(QTest::qWaitForWindowActive(window));
-        backend.startLean();
-        run(window, backend, window->findChild<QObject *>("editor"));
-        QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
-        QCoreApplication::removeTranslator(&translator);
-    }
-
-    static void type(QQuickWindow *window, const QString &text) {
-        for (const QChar c : text)
-            QTest::keyClick(window, c.toLatin1());
-    }
-
-    static QString contents(const QString &path) {
-        QFile file(path);
-        return file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll()) : QString();
-    }
-
-private slots:
-    void windowShowsTheProofAndSavesTheText() {
-        QTemporaryDir data;
-        const QString file = data.filePath("omaproof/Scratch.lean");
-        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *editor) {
-            QVERIFY(editor);
-            QVERIFY(editor->property("activeFocus").toBool());
-            // The first run opens on an example, with the cursor in its proof.
-            QTRY_COMPARE(backend.goals(), QStringList{"case left\n⊢ line 5 column 13"});
-            auto *goal = item(window->contentItem(), "goal");
-            QVERIFY(goal);
-            QVERIFY(goal->property("text").toString().contains("line 5 column 13"));
-            // Opening the app writes nothing.
-            QVERIFY(!QFile::exists(file));
-
-            QTest::keyClick(window, Qt::Key_A, Qt::ControlModifier);
-            type(window, "example : \\forall x, sorry");
-            QTRY_COMPARE(editor->property("text").toString(), QString("example : ∀ x, sorry"));
-            QTRY_COMPARE(backend.warnings(), 1);
-            QTRY_COMPARE(item(window->contentItem(), "status")->property("text").toString(), QString("1 warning"));
-            QVERIFY(item(window->contentItem(), "message"));
-            QTRY_COMPARE(contents(file), QString("example : ∀ x, sorry"));
-
-            QTest::keyClick(window, Qt::Key_F8);
-            QCOMPARE(editor->property("cursorPosition").toInt(), 15);
-            QTest::keyClick(window, Qt::Key_Slash, Qt::ControlModifier);
-            QCOMPARE(editor->property("text").toString(), QString("-- example : ∀ x, sorry"));
-            QTest::keyClick(window, Qt::Key_Z, Qt::ControlModifier);
-            QCOMPARE(editor->property("text").toString(), QString("example : ∀ x, sorry"));
-        });
-    }
-
-    void windowAnswersTheHelpKey() {
-        QTemporaryDir data;
-        withWindow(data.filePath("Scratch.lean"), FAKE_LEAN, [&](QQuickWindow *window, Backend &, QObject *editor) {
-            auto *help = window->findChild<QObject *>("help");
-            QTest::keyClick(window, Qt::Key_F1);
-            QTRY_VERIFY(help->property("opened").toBool());
-            QTest::keyClick(window, Qt::Key_Escape);
-            QTRY_VERIFY(!help->property("visible").toBool());
-            // The keyboard goes back to the text.
-            QTRY_VERIFY(editor->property("activeFocus").toBool());
-        });
-    }
-
-    void windowExplainsAMissingLean() {
-        QTemporaryDir data;
-        withWindow(data.filePath("Scratch.lean"), data.filePath("no-such-lean"),
-                   [&](QQuickWindow *window, Backend &backend, QObject *) {
-            auto *setup = item(window->contentItem(), "setup");
-            QVERIFY(setup && setup->isVisible());
-            QCOMPARE(item(setup, "setupTitle")->property("text").toString(), QString("Lean isn't installed"));
-            QVERIFY(item(setup, "setupText")->property("text").toString().contains("elan-init.sh"));
-            // Installed meanwhile: asking again brings the goals in.
-            qputenv("OMAPROOF_LEAN", FAKE_LEAN);
-            QVERIFY(QMetaObject::invokeMethod(item(setup, "tryAgain"), "clicked"));
-            QTRY_COMPARE(backend.lean(), QString("ready"));
-            QVERIFY(!setup->isVisible());
-        });
-    }
-
-    void windowAsksBeforeOverwritingAnotherVersion() {
-        QTemporaryDir data;
-        const QString file = data.filePath("Scratch.lean");
-        QVERIFY(write(file, "mine"));
-        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *editor) {
-            QCOMPARE(editor->property("text").toString(), QString("mine"));
-            QVERIFY(write(file, "theirs"));
-            type(window, "!");
-            QTRY_COMPARE(backend.saveProblem(), QString("changed"));
-            QCOMPARE(contents(file), QString("theirs"));
-            // Closing would lose the text, so the window stays.
-            QTest::keyClick(window, Qt::Key_Q, Qt::ControlModifier);
-            QVERIFY(window->isVisible());
-
-            auto *banner = item(window->contentItem(), "saveBanner");
-            QVERIFY(banner->isVisible());
-            QVERIFY(QMetaObject::invokeMethod(item(banner, "takeTheirs"), "clicked"));
-            QCOMPARE(editor->property("text").toString(), QString("theirs"));
-            QVERIFY(backend.saveProblem().isEmpty());
-            type(window, "?");
-            QTRY_COMPARE(contents(file).size(), 7);
-            QTest::keyClick(window, Qt::Key_Q, Qt::ControlModifier);
-            QTRY_VERIFY(!window->isVisible());
-        });
     }
 };
 

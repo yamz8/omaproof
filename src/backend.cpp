@@ -33,8 +33,15 @@ Backend::Backend(Theme *theme, const QString &file, QObject *parent)
         emit goalsChanged();
     });
     connect(&m_abbreviations, &Abbreviations::cursorMoved, this, &Backend::cursorMoved);
-    connect(&m_installs, &QFileSystemWatcher::directoryChanged, this, [this] {
-        if (!LeanServer::findLean().isEmpty())
+    // An install is many changes; look once they pause.
+    m_installed.setSingleShot(true);
+    m_installed.setInterval(200);
+    connect(&m_installs, &QFileSystemWatcher::directoryChanged, &m_installed, qOverload<>(&QTimer::start));
+    connect(&m_installs, &QFileSystemWatcher::fileChanged, &m_installed, qOverload<>(&QTimer::start));
+    connect(&m_installed, &QTimer::timeout, this, [this] {
+        const bool missing = m_server.state() == LeanServer::State::Missing;
+        const bool failed = m_server.state() == LeanServer::State::Failed && toolchains() != m_toolchains;
+        if ((missing || failed) && !LeanServer::findLean().isEmpty())
             startLean();
         else
             watchForLean();
@@ -75,7 +82,7 @@ QString Backend::load() {
     QString text = m_example;
     switch (m_scratch.load(&text)) {
     case Scratch::Result::NotText:
-        setSaveProblem("unreadable", tr("It isn't UTF-8 text."));
+        setSaveProblem("nottext");
         text.clear();
         break;
     case Scratch::Result::Failed:
@@ -98,15 +105,21 @@ int Backend::firstPosition() const {
 
 void Backend::attach(QQuickTextDocument *document) {
     m_document = document->textDocument();
-    m_saved = text();
     m_abbreviations.setDocument(m_document);
     m_highlighter = new Highlighter(m_document, m_theme);
     connect(m_document, &QTextDocument::contentsChanged, this, [this] {
-        if (!m_messages.isEmpty())
-            emit messagesChanged();
+        m_messages.moved();
         m_sync.start();
-        m_save.start();
+        // Not put off by further typing, or typing without a pause would
+        // never be saved.
+        if (!m_save.isActive())
+            m_save.start();
     });
+}
+
+void Backend::opened() {
+    m_saved = text();
+    m_save.stop();
 }
 
 QString Backend::text() const {
@@ -120,20 +133,35 @@ void Backend::startLean() {
     sync();
 }
 
-// While Lean is missing, installing it is noticed as its folder appears.
+// What elan has installed and which one it uses.
+QByteArray Backend::toolchains() const {
+    const QString elan = qEnvironmentVariable("ELAN_HOME", QDir::homePath() + "/.elan");
+    QFile settings(elan + "/settings.toml");
+    QByteArray state = settings.open(QIODevice::ReadOnly) ? settings.readAll() : QByteArray();
+    return state + QDir(elan + "/toolchains").entryList(QDir::Dirs | QDir::NoDotAndDotDot).join('\n').toUtf8();
+}
+
+// While Lean is missing, installing it is noticed as its folder appears. elan's
+// own `lean` comes first and fails until a toolchain follows, so a Lean that
+// stopped is tried again when elan's toolchains change.
 void Backend::watchForLean() {
-    if (!m_installs.directories().isEmpty())
-        m_installs.removePaths(m_installs.directories());
-    if (m_server.state() != LeanServer::State::Missing || qEnvironmentVariableIsSet("OMAPROOF_LEAN"))
+    if (const QStringList watched = m_installs.directories() + m_installs.files(); !watched.isEmpty())
+        m_installs.removePaths(watched);
+    const auto state = m_server.state();
+    if ((state != LeanServer::State::Missing && state != LeanServer::State::Failed)
+        || qEnvironmentVariableIsSet("OMAPROOF_LEAN"))
         return;
+    m_toolchains = toolchains();
     const QString home = QDir::homePath(), elan = qEnvironmentVariable("ELAN_HOME", home + "/.elan");
-    for (const QString &path : {QFileInfo(elan).absolutePath(), elan, elan + "/bin", home + "/.local/share/mise/shims"})
-        if (QFileInfo(path).isDir())
+    for (const QString &path : {QFileInfo(elan).absolutePath(), elan, elan + "/bin", elan + "/toolchains",
+                                elan + "/settings.toml", home + "/.local/share/mise/shims"})
+        if (QFileInfo::exists(path))
             m_installs.addPath(path);
 }
 
 void Backend::setCursor(int position) {
     m_cursor = position;
+    m_abbreviations.setCursor(position);
     m_sync.start();
 }
 
@@ -160,7 +188,7 @@ bool Backend::save() {
     if (now == m_saved && m_saveProblem.isEmpty())
         return true;
     // Someone has to decide about the other version first.
-    if (m_saveProblem == "changed" || m_saveProblem == "unreadable")
+    if (m_saveProblem == "changed" || m_saveProblem == "unreadable" || m_saveProblem == "nottext")
         return now == m_saved;
     switch (m_scratch.save(now)) {
     case Scratch::Result::Ok:
@@ -177,6 +205,11 @@ bool Backend::save() {
 }
 
 void Backend::keepMine() {
+    // Only the version the user was asked about may be overwritten.
+    if (m_saveProblem != "changed") {
+        save();
+        return;
+    }
     const QString now = text();
     if (m_scratch.save(now, true) == Scratch::Result::Ok) {
         m_saved = now;
@@ -190,17 +223,20 @@ QString Backend::takeTheirs() {
     QString theirs;
     const Scratch::Result result = m_scratch.load(&theirs);
     if (result != Scratch::Result::Ok) {
-        setSaveProblem("unreadable", result == Scratch::Result::NotText ? tr("It isn't UTF-8 text.") : m_scratch.error());
+        // The question stands, so keeping this text is still an answer.
+        setSaveProblem("changed", result == Scratch::Result::NotText ? QString("nottext") : m_scratch.error());
+        return text();
+    }
+    if (!m_scratch.exists()) {
+        // Deleted since: there is nothing to load, and nothing in the way.
+        setSaveProblem({});
+        m_saved.clear();
+        save();
         return text();
     }
     m_saved = theirs.replace("\r\n", "\n");
     setSaveProblem({});
     return m_saved;
-}
-
-int Backend::count(int severity) const {
-    return int(std::count_if(m_messages.begin(), m_messages.end(),
-                             [&](const Message &message) { return message.severity == severity; }));
 }
 
 int Backend::positionAt(int line, int column) const {
@@ -209,47 +245,14 @@ int Backend::positionAt(int line, int column) const {
 }
 
 void Backend::setDiagnostics(const QList<LeanServer::Diagnostic> &diagnostics) {
-    if (!m_document || (diagnostics.isEmpty() && m_messages.isEmpty()))
+    if (!m_document || (diagnostics.isEmpty() && !m_messages.rowCount()))
         return;
-    m_messages.clear();
-    for (const auto &diagnostic : diagnostics) {
-        // Cursors, so a message stays with its text while Lean checks an edit.
-        Message message{QTextCursor(m_document), QTextCursor(m_document), diagnostic.severity, diagnostic.text};
-        message.start.setPosition(positionAt(diagnostic.startLine, diagnostic.startColumn));
-        message.end.setPosition(positionAt(diagnostic.endLine, diagnostic.endColumn));
-        m_messages << message;
-    }
-    std::stable_sort(m_messages.begin(), m_messages.end(),
-                     [](const Message &a, const Message &b) { return a.start.position() < b.start.position(); });
+    m_messages.set(m_document, diagnostics);
     emit messagesChanged();
 }
 
-QVariantList Backend::messages() const {
-    QVariantList list;
-    for (const Message &message : m_messages) {
-        const QTextBlock block = message.start.block();
-        // Only the first line of a long range is underlined.
-        const int end = std::min(message.end.position(), block.position() + block.length() - 1);
-        list << QVariantMap{{"start", message.start.position()}, {"end", end},
-                            {"line", block.blockNumber() + 1}, {"column", message.start.positionInBlock() + 1},
-                            {"severity", message.severity}, {"text", message.text}};
-    }
-    return list;
-}
-
-int Backend::messageFrom(int position, int direction) const {
-    if (m_messages.isEmpty())
-        return -1;
-    if (direction > 0) {
-        for (const Message &message : m_messages)
-            if (message.start.position() > position)
-                return message.start.position();
-        return m_messages.first().start.position();
-    }
-    for (auto it = m_messages.rbegin(); it != m_messages.rend(); ++it)
-        if (it->start.position() < position)
-            return it->start.position();
-    return m_messages.last().start.position();
+QVariantList Backend::marks(int firstLine, int lastLine) const {
+    return m_document ? m_messages.between(positionOfLine(firstLine), positionOfLine(lastLine + 1)) : QVariantList();
 }
 
 int Backend::lineOf(int position) const {
@@ -276,17 +279,23 @@ int Backend::newline(int start, int end) {
         ++spaces;
     QString indent = before.left(spaces);
     const QString code = before.trimmed();
+    // Under a focused goal's dot, line up with its first tactic.
+    if (code.startsWith("· ") || code.startsWith(". "))
+        indent += indentUnit;
     // What these end continues on the next line, a step in.
     for (const QString &opener : {QString("by"), QString("where"), QString("do"), QString(":="), QString("=>")})
         if (code == opener || (code.endsWith(opener) && (!opener[0].isLetter() || code[code.size() - opener.size() - 1].isSpace()))) {
             indent += indentUnit;
             break;
         }
-    // Under a focused goal's dot, line up with its first tactic.
-    if (indent.size() == spaces && (code.startsWith("· ") || code.startsWith(". ")))
-        indent += indentUnit;
     cursor.insertText("\n" + indent);
     return cursor.position();
+}
+
+// A selection ending at a line's start doesn't reach into that line.
+int Backend::lastLineOf(int start, int end) const {
+    const int last = lineOf(end);
+    return last > lineOf(start) && positionOfLine(last) == end ? last - 1 : last;
 }
 
 int Backend::tab(int start, int end) {
@@ -300,7 +309,7 @@ int Backend::tab(int start, int end) {
         return cursor.position();
     }
     cursor.beginEditBlock();
-    for (int line = lineOf(start), last = lineOf(end); line <= last; ++line) {
+    for (int line = lineOf(start), last = lastLineOf(start, end); line <= last; ++line) {
         if (m_document->findBlockByNumber(line - 1).length() <= 1)
             continue;
         cursor.setPosition(positionOfLine(line));
@@ -313,7 +322,7 @@ int Backend::tab(int start, int end) {
 void Backend::outdent(int start, int end) {
     QTextCursor cursor(m_document);
     cursor.beginEditBlock();
-    for (int line = lineOf(start), last = lineOf(end); line <= last; ++line) {
+    for (int line = lineOf(start), last = lastLineOf(start, end); line <= last; ++line) {
         const QTextBlock block = m_document->findBlockByNumber(line - 1);
         int spaces = 0;
         while (spaces < indentUnit.size() && spaces < block.length() - 1 && block.text()[spaces] == ' ')
@@ -326,11 +335,7 @@ void Backend::outdent(int start, int end) {
 }
 
 void Backend::toggleComment(int start, int end) {
-    int last = lineOf(end);
-    const int first = lineOf(start);
-    // A selection ending at a line's start doesn't reach into that line.
-    if (last > first && positionOfLine(last) == end)
-        --last;
+    const int first = lineOf(start), last = lastLineOf(start, end);
     bool commented = true;
     int indent = INT_MAX;
     for (int line = first; line <= last; ++line) {

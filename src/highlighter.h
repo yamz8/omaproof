@@ -16,6 +16,7 @@ protected:
 
 private:
     void readColors();
+    void recolor();
 
     Theme *m_theme;
     QTextCharFormat m_keyword, m_comment, m_string, m_number, m_sorry;

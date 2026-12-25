@@ -2,6 +2,8 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
 
+// Parts of this follow Plain's EditorView (MIT, David Heinemeier Hansson).
+//
 // The code, its line numbers, and a line under what Lean has a word about.
 Item {
     id: pane
@@ -11,6 +13,11 @@ Item {
     property int lastLine: 1
     readonly property int currentLine: lineAt(area.cursorPosition, area.length)
 
+    // What Lean marks in the lines on screen, read again as either changes.
+    property int revision: 0
+    readonly property var marks: marksIn(firstLine, lastLine, revision)
+    function marksIn(first, last, follow) { return backend.marks(first, last) }
+
     // These ask C++ and the text's layout, which tell no binding when they
     // change: what a binding should follow is passed as `follow`.
     function lineAt(position, follow) { return backend.lineOf(position) }
@@ -19,6 +26,13 @@ Item {
 
     function severityColor(severity) {
         return severity === 1 ? theme.colors.red : severity === 2 ? theme.colors.yellow : theme.colors.blue
+    }
+
+    // Keys that reached the other pane belong here.
+    function typeText(text) {
+        area.forceActiveFocus()
+        area.remove(area.selectionStart, area.selectionEnd)
+        area.insert(area.cursorPosition, text)
     }
 
     function goTo(position) {
@@ -45,8 +59,9 @@ Item {
     LayoutMirroring.childrenInherit: true
 
     Component.onCompleted: {
-        area.text = backend.load()
         backend.attach(area.textDocument)
+        area.text = backend.load()
+        backend.opened()
         area.cursorPosition = backend.firstPosition()
         updateLines()
         area.forceActiveFocus()
@@ -55,6 +70,7 @@ Item {
     Connections {
         target: backend
         function onCursorMoved(position) { area.cursorPosition = position }
+        function onMessagesChanged() { pane.revision++ }
     }
 
     FontMetrics {
@@ -82,20 +98,20 @@ Item {
                 text: line
                 font: area.font
                 color: line === pane.currentLine ? theme.foreground : theme.secondary
-                opacity: line === pane.currentLine ? 1 : 0.65
             }
         }
 
         Repeater {
             objectName: "gutterMarks"
-            model: backend.messages
+            model: pane.marks.length
             delegate: Rectangle {
-                required property var modelData
+                required property int index
+                readonly property var mark: pane.marks[index] || { start: 0, end: 0, severity: 4 }
                 x: 4
-                y: pane.rectAt(modelData.start, area.contentHeight).y - flick.contentY
+                y: pane.rectAt(mark.start, area.contentHeight).y - flick.contentY
                 width: 3
                 height: metrics.height
-                color: pane.severityColor(modelData.severity)
+                color: pane.severityColor(mark.severity)
             }
         }
     }
@@ -137,20 +153,22 @@ Item {
             background: Rectangle { color: "transparent" }
 
             onCursorPositionChanged: backend.setCursor(cursorPosition)
+            onTextChanged: pane.revision++
             onContentHeightChanged: pane.updateLines()
 
             Repeater {
                 objectName: "underlines"
-                model: backend.messages
+                model: pane.marks.length
                 delegate: Rectangle {
-                    required property var modelData
-                    readonly property rect from: pane.rectAt(modelData.start, [area.contentHeight, area.contentWidth])
-                    readonly property rect to: pane.rectAt(modelData.end, [area.contentHeight, area.contentWidth])
+                    required property int index
+                    readonly property var mark: pane.marks[index] || { start: 0, end: 0, severity: 4 }
+                    readonly property rect from: pane.rectAt(mark.start, [area.contentHeight, area.contentWidth])
+                    readonly property rect to: pane.rectAt(mark.end, [area.contentHeight, area.contentWidth])
                     x: from.x
                     y: from.y + from.height - 1
                     width: Math.max(metrics.averageCharacterWidth, to.x - from.x)
                     height: 2
-                    color: pane.severityColor(modelData.severity)
+                    color: pane.severityColor(mark.severity)
                 }
             }
 

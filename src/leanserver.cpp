@@ -11,7 +11,7 @@
 
 LeanServer::LeanServer(QObject *parent) : QObject(parent) {}
 
-LeanServer::~LeanServer() { stop(); }
+LeanServer::~LeanServer() { stop(true); }
 
 QString LeanServer::findLean() {
     if (qEnvironmentVariableIsSet("OMAPROOF_LEAN")) {
@@ -46,9 +46,12 @@ void LeanServer::start(const QString &lean, const QString &file, const QString &
     m_process->setWorkingDirectory(folder.path());
     connect(m_process, &QProcess::readyReadStandardOutput, this, &LeanServer::read);
     connect(m_process, &QProcess::readyReadStandardError, this, &LeanServer::readErrors);
+    m_launched = true;
     connect(m_process, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
-        if (error == QProcess::FailedToStart)
-            setState(State::Failed, m_process->errorString());
+        if (error != QProcess::FailedToStart)
+            return;
+        m_launched = false;
+        setState(State::Failed, m_process->errorString());
     });
     connect(m_process, &QProcess::finished, this, [this] {
         readErrors();
@@ -69,24 +72,33 @@ void LeanServer::start(const QString &lean, const QString &file, const QString &
     });
 }
 
-void LeanServer::stop() {
+void LeanServer::stop(bool wait) {
     if (!m_process)
         return;
-    m_process->disconnect(this);
-    if (m_process->state() != QProcess::NotRunning) {
+    QProcess *process = m_process;
+    process->disconnect(this);
+    if (process->state() == QProcess::NotRunning) {
+        process->deleteLater();
+    } else {
         // Lean's workers go when their server's input closes; killing it
         // outright is only for one that doesn't listen.
         if (m_state == State::Ready) {
             request("shutdown", {});
             notify("exit", {});
         }
-        m_process->closeWriteChannel();
-        if (!m_process->waitForFinished(500)) {
-            m_process->kill();
-            m_process->waitForFinished(500);
+        process->closeWriteChannel();
+        if (wait) {
+            if (!process->waitForFinished(500)) {
+                process->kill();
+                process->waitForFinished(500);
+            }
+            delete process;
+        } else {
+            connect(process, &QProcess::finished, process, &QObject::deleteLater);
+            connect(process, &QProcess::errorOccurred, process, &QObject::deleteLater);
+            QTimer::singleShot(1000, process, &QProcess::kill);
         }
     }
-    delete m_process;
     m_process = nullptr;
     m_buffer.clear();
     m_errors.clear();
@@ -109,6 +121,11 @@ void LeanServer::setProgress(bool busy, bool crashed) {
     emit progressChanged();
 }
 
+void LeanServer::newVersion() {
+    ++m_version;
+    m_fatal = m_explained = false;
+}
+
 void LeanServer::setText(const QString &text) {
     if (text == m_text)
         return;
@@ -117,16 +134,18 @@ void LeanServer::setText(const QString &text) {
         return;
     // Lean compares the new text with the old itself and keeps what it can,
     // so the whole text is as good as the edits.
+    newVersion();
     notify("textDocument/didChange", {
-        {"textDocument", QJsonObject{{"uri", m_uri}, {"version", ++m_version}}},
+        {"textDocument", QJsonObject{{"uri", m_uri}, {"version", m_version}}},
         {"contentChanges", QJsonArray{QJsonObject{{"text", m_text}}}},
     });
     setProgress(true, false);
 }
 
 void LeanServer::openDocument() {
+    newVersion();
     notify("textDocument/didOpen", {{"textDocument", QJsonObject{
-        {"uri", m_uri}, {"languageId", "lean4"}, {"version", ++m_version}, {"text", m_text}}}});
+        {"uri", m_uri}, {"languageId", "lean4"}, {"version", m_version}, {"text", m_text}}}});
     setProgress(true, false);
 }
 
@@ -269,16 +288,19 @@ void LeanServer::handle(const QJsonObject &message) {
             diagnostics << Diagnostic{start.value("line").toInt(), start.value("character").toInt(),
                                       end.value("line").toInt(),   end.value("character").toInt(),
                                       item.value("severity").toInt(1), item.value("message").toString().trimmed()};
+            m_explained = m_explained || diagnostics.last().severity == 1;
         }
         emit diagnosticsChanged(diagnostics);
+        if (m_crashed && m_explained)
+            setProgress(false, false);
     } else if (method == "$/lean/fileProgress") {
         const QJsonObject document = params.value("textDocument").toObject();
         if (document.value("uri").toString() != m_uri || document.value("version").toInt(m_version) != m_version)
             return;
         const QJsonArray processing = params.value("processing").toArray();
-        bool crashed = false;
-        for (const QJsonValue &value : processing)
-            crashed = crashed || value.toObject().value("kind").toInt(1) == 2;
-        setProgress(!processing.isEmpty() && !crashed, crashed);
+        m_fatal = std::any_of(processing.begin(), processing.end(), [](const QJsonValue &value) {
+            return value.toObject().value("kind").toInt(1) == 2;
+        });
+        setProgress(!processing.isEmpty() && !m_fatal, m_fatal && !m_explained);
     }
 }

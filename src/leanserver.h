@@ -49,6 +49,8 @@ public:
     State state() const { return m_state; }
     // What Lean last said on stderr: a download's progress, or why it stopped.
     QString detail() const { return m_detail; }
+    // False when the program itself couldn't be run.
+    bool launched() const { return m_launched; }
     bool busy() const { return m_busy; }
     // Lean's worker crashed on the text; the next edit starts a new one.
     bool crashed() const { return m_crashed; }
@@ -60,9 +62,11 @@ signals:
     void goalsChanged(const LeanServer::Goals &goals);
 
 private:
-    void stop();
+    // Lets the running server go; `wait` until it has, when the app quits.
+    void stop(bool wait = false);
     void setState(State state, const QString &detail = {});
     void setProgress(bool busy, bool crashed);
+    void newVersion();
     int request(const QString &method, const QJsonObject &params);
     void notify(const QString &method, const QJsonObject &params);
     void send(QJsonObject message);
@@ -81,7 +85,10 @@ private:
     int m_version = 0, m_nextId = 0;
     int m_initializeId = -1, m_goalId = -1, m_termId = -1;
     int m_line = 0, m_column = 0;
-    bool m_wantsGoals = false;
+    bool m_wantsGoals = false, m_launched = true;
     Goals m_pending;
     bool m_busy = false, m_crashed = false;
+    // Lean calls a bad import fatal, as it does a crash; only the import comes
+    // with an error to show.
+    bool m_fatal = false, m_explained = false;
 };

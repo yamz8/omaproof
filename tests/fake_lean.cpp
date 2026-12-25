@@ -1,6 +1,7 @@
 // Stands in for `lean --server`: the same protocol over stdio, with answers a
 // test can predict. A text with "sorry" gets a warning on each, one with
-// "wrong" an error, "crash" ends the process, and the goal at a position
+// "wrong" an error, "overflow" is
+// one its worker crashes on, "crash" ends the process, and the goal at a position
 // says which position was asked about.
 #include <QCoreApplication>
 #include <QJsonArray>
@@ -31,6 +32,12 @@ static void check(const QString &uri, int version, const QString &text) {
     const QJsonObject document{{"uri", uri}, {"version", version}};
     send({{"method", "$/lean/fileProgress"}, {"params", QJsonObject{{"textDocument", document},
         {"processing", QJsonArray{QJsonObject{{"range", QJsonObject{}}, {"kind", 1}}}}}}});
+    if (text.contains("overflow")) {
+        send({{"method", "$/lean/fileProgress"}, {"params", QJsonObject{{"textDocument", document},
+            {"processing", QJsonArray{QJsonObject{{"range", QJsonObject{}}, {"kind", 2}}}}}}});
+        if (!text.contains("wrong"))
+            return;
+    }
     QJsonArray diagnostics;
     const QStringList lines = text.split('\n');
     for (int i = 0; i < lines.size(); ++i)
@@ -43,7 +50,8 @@ static void check(const QString &uri, int version, const QString &text) {
         {"diagnostics", QJsonArray{QJsonObject{{"severity", 1}, {"message", "stale"}, {"range", QJsonObject{}}}}}}}});
     send({{"method", "textDocument/publishDiagnostics"},
           {"params", QJsonObject{{"uri", uri}, {"version", version}, {"diagnostics", diagnostics}}}});
-    send({{"method", "$/lean/fileProgress"}, {"params", QJsonObject{{"textDocument", document}, {"processing", QJsonArray{}}}}});
+    if (!text.contains("overflow"))
+        send({{"method", "$/lean/fileProgress"}, {"params", QJsonObject{{"textDocument", document}, {"processing", QJsonArray{}}}}});
 }
 
 int main() {

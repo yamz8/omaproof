@@ -16,41 +16,64 @@ Popup {
         radius: theme.radius
     }
 
-    ColumnLayout {
-        spacing: 9
-        // A popup is not an Item and doesn't inherit the window's mirroring.
-        LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
-        LayoutMirroring.childrenInherit: true
+    // A modal popup keeps the window's own shortcuts from being heard.
+    signal quit()
+    Shortcut { sequences: ["F1", "Ctrl+?"]; enabled: help.opened; onActivated: help.close() }
+    Shortcut { sequences: ["Ctrl+Q", "Ctrl+W"]; enabled: help.opened; onActivated: help.quit() }
 
-        Repeater {
-            model: [
-                { keys: "\\to  \\forall  \\N", action: qsTr("Write →, ∀ and ℕ by name") },
-                { keys: "Tab", action: qsTr("Finish a symbol, or indent") },
-                { keys: "F8", action: qsTr("Next message") },
-                { keys: "Shift+F8", action: qsTr("Previous message") },
-                { keys: "Ctrl+/", action: qsTr("Comment or uncomment") },
-                { keys: "Ctrl+Z", action: qsTr("Undo") },
-                { keys: "Ctrl+Shift+Z", action: qsTr("Redo") },
-                { keys: "Ctrl+R", action: qsTr("Start Lean again") },
-                { keys: "F1", action: qsTr("Show or hide the shortcuts") },
-                { keys: "Ctrl+Q", action: qsTr("Quit") }
-            ]
-            delegate: RowLayout {
-                required property var modelData
-                spacing: 24
-                Label {
-                    Layout.preferredWidth: theme.textSize * 12
-                    text: modelData.keys
-                    color: theme.accent
-                    font.bold: true
-                    font.pixelSize: theme.textSize + 1
-                    horizontalAlignment: Text.AlignLeft
-                }
-                Label {
-                    text: modelData.action
-                    font.pixelSize: theme.textSize + 1
+    // Large text in a small window doesn't fit, so the list scrolls.
+    contentItem: Flickable {
+        id: list
+        implicitWidth: rows.implicitWidth
+        implicitHeight: Math.min(rows.implicitHeight, help.Overlay.overlay ? help.Overlay.overlay.height - 80 : rows.implicitHeight)
+        contentWidth: width
+        contentHeight: rows.implicitHeight
+        boundsBehavior: Flickable.StopAtBounds
+        clip: true
+        focus: true
+        ScrollBar.vertical: ScrollBar {}
+        Keys.onUpPressed: contentY = Math.max(0, contentY - 60)
+        Keys.onDownPressed: contentY = Math.max(0, Math.min(contentHeight - height, contentY + 60))
+
+        ColumnLayout {
+            id: rows
+            spacing: 9
+            // A popup is not an Item and doesn't inherit the window's mirroring.
+            LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
+            LayoutMirroring.childrenInherit: true
+
+            Repeater {
+                model: [
+                    { keys: "\\to  \\forall  \\N", action: qsTr("Write →, ∀ and ℕ by name") },
+                    { keys: "Tab", action: qsTr("Finish a symbol, or indent") },
+                    { keys: "Shift+Tab", action: qsTr("Outdent") },
+                    { keys: "F8", action: qsTr("Next message") },
+                    { keys: "Shift+F8", action: qsTr("Previous message") },
+                    { keys: "Alt+↑  Alt+↓", action: qsTr("Scroll the goals") },
+                    { keys: "F6", action: qsTr("Go to the buttons, when there are any") },
+                    { keys: "Ctrl+/", action: qsTr("Comment or uncomment") },
+                    { keys: "Ctrl+Z", action: qsTr("Undo") },
+                    { keys: "Ctrl+Shift+Z", action: qsTr("Redo") },
+                    { keys: "Ctrl+R", action: qsTr("Start Lean again") },
+                    { keys: "F1  Ctrl+?", action: qsTr("Show or hide the shortcuts") },
+                    { keys: "Ctrl+Q  Ctrl+W", action: qsTr("Quit") }
+                ]
+                delegate: RowLayout {
+                    required property var modelData
+                    spacing: 24
+                    Label {
+                        Layout.preferredWidth: theme.textSize * 12
+                        text: modelData.keys
+                        color: theme.accent
+                        font.bold: true
+                        font.pixelSize: theme.textSize + 1
+                        horizontalAlignment: Text.AlignLeft
+                    }
+                    Label {
+                        text: modelData.action
+                        font.pixelSize: theme.textSize + 1
+                    }
                 }
             }
-        }
-    }
+        }    }
 }

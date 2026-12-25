@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(omaproof LANGUAGES CXX)
+project(omaproof VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -28,13 +28,14 @@ target_link_libraries(omaproof_resources PRIVATE Qt6::Core)
 
 add_executable(omaproof src/main.cpp $<TARGET_OBJECTS:omaproof_resources>)
 target_link_libraries(omaproof PRIVATE omaproof_core)
+target_compile_definitions(omaproof PRIVATE OMAPROOF_VERSION="${PROJECT_VERSION}")
 
 # The tests load the real Main.qml, so they carry the resources too. Each
 # binary stands alone, so ctest can run them side by side.
 enable_testing()
 add_executable(fake_lean tests/fake_lean.cpp)
 target_link_libraries(fake_lean PRIVATE Qt6::Core)
-foreach(name omaproof_tests editing_tests lean_tests)
+foreach(name omaproof_tests window_tests editing_tests lean_tests instance_tests)
   add_executable(${name} tests/${name}.cpp $<TARGET_OBJECTS:omaproof_resources>)
   target_link_libraries(${name} PRIVATE omaproof_core Qt6::Test)
   target_compile_definitions(${name} PRIVATE FAKE_LEAN="$<TARGET_FILE:fake_lean>")

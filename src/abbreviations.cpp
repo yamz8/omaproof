@@ -1,17 +1,25 @@
 #include "abbreviations.h"
 
 #include <QFile>
+#include <QJsonArray>
 #include <QJsonDocument>
-#include <QJsonObject>
+#include <QRegularExpression>
 
 static const QString cursorMark = "$CURSOR";
 
 Abbreviations::Abbreviations(QObject *parent) : QObject(parent) {
     QFile file(":/abbreviations.json");
     if (file.open(QIODevice::ReadOnly)) {
-        const QJsonObject table = QJsonDocument::fromJson(file.readAll()).object();
-        for (auto it = table.begin(); it != table.end(); ++it)
-            m_table.insert(it.key(), it.value().toString());
+        // Read pair by pair, since QJsonObject forgets the order of its keys.
+        const QString table = QString::fromUtf8(file.readAll());
+        static const QRegularExpression pair(R"re(("(?:[^"\\]|\\.)*")\s*:\s*("(?:[^"\\]|\\.)*"))re");
+        int order = 0;
+        for (auto it = pair.globalMatch(table); it.hasNext();) {
+            const auto match = it.next();
+            const QString both = "[" + match.captured(1) + "," + match.captured(2) + "]";
+            const QJsonArray entry = QJsonDocument::fromJson(both.toUtf8()).array();
+            m_table.insert(entry[0].toString(), {entry[1].toString(), order++});
+        }
     }
 }
 
@@ -32,11 +40,12 @@ bool Abbreviations::begins(const QString &name) const {
 QString Abbreviations::symbol(const QString &name) const {
     if (name.isEmpty())
         return {};
-    QString best;
+    auto best = m_table.end();
     for (auto it = m_table.lowerBound(name); it != m_table.end() && it.key().startsWith(name); ++it)
-        if (best.isEmpty() || it.key().size() < best.size())
-            best = it.key();
-    return m_table.value(best);
+        if (best == m_table.end() || it.key().size() < best.key().size()
+            || (it.key().size() == best.key().size() && it->order < best->order))
+            best = it;
+    return best == m_table.end() ? QString() : best->symbol;
 }
 
 void Abbreviations::clear() {
@@ -53,11 +62,12 @@ QString Abbreviations::typed() const {
 
 void Abbreviations::changed(int position, int removed, int added) {
     // The highlighter reports its recoloring as text replaced by itself.
-    if (m_editing || (removed == added && added != 1))
+    if (m_editing || (removed == added && (added != 1 || m_document->characterAt(position) == QChar::ParagraphSeparator)))
         return;
     const bool typing = removed == 0 && added == 1 && !m_document->isRedoAvailable();
     if (m_start.isNull()) {
-        if (!typing || m_document->characterAt(position) != '\\')
+        // It may replace a selection.
+        if (added != 1 || m_document->isRedoAvailable() || m_document->characterAt(position) != '\\')
             return;
         m_start = QTextCursor(m_document);
         m_start.setPosition(position);
@@ -114,6 +124,22 @@ void Abbreviations::process() {
     }
 }
 
+void Abbreviations::setCursor(int position) {
+    m_cursor = position;
+    if (m_start.isNull())
+        return;
+    // Looked at once the edit that moved the cursor is through.
+    QMetaObject::invokeMethod(this, [this] {
+        if (m_start.isNull() || (m_cursor >= m_start.position() && m_cursor <= m_end))
+            return;
+        const QString name = typed();
+        if (!name.isEmpty() && begins(name))
+            expand(int(name.size()), false);
+        else
+            clear();
+    }, Qt::QueuedConnection);
+}
+
 bool Abbreviations::finish() {
     if (m_start.isNull())
         return false;
@@ -126,7 +152,7 @@ bool Abbreviations::finish() {
     return true;
 }
 
-void Abbreviations::expand(int length) {
+void Abbreviations::expand(int length, bool moveCursor) {
     const int start = m_start.position();
     QTextCursor cursor(m_document);
     cursor.setPosition(start + 1);
@@ -141,6 +167,6 @@ void Abbreviations::expand(int length) {
     m_editing = true;
     cursor.insertText(text);
     m_editing = false;
-    if (mark >= 0 && atEnd)
+    if (mark >= 0 && atEnd && moveCursor)
         emit cursorMoved(start + mark);
 }

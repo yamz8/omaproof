@@ -13,6 +13,8 @@ public:
 
     // True when another instance has the file, and has been told to show itself.
     bool handOver();
+    // Stops answering, once this one is quitting and has saved.
+    void release() { m_server.close(); }
 
 signals:
     // The launcher's token, which lets a Wayland window take the focus.

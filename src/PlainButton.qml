@@ -3,10 +3,13 @@ import QtQuick.Controls
 import QtQuick.Controls.Material
 
 // A button in the theme's colors: filled with the accent when highlighted,
-// outlined otherwise. It never takes the keyboard from the editor.
+// outlined otherwise. A click leaves the keyboard with the
+// editor; F6 and Tab bring it here.
 Button {
     id: control
-    focusPolicy: Qt.NoFocus
+    focusPolicy: Qt.TabFocus
+    Keys.onReturnPressed: clicked()
+    Keys.onEnterPressed: clicked()
     font.pixelSize: theme.textSize + 1
     font.capitalization: Font.MixedCase
     leftPadding: 14
@@ -25,7 +28,8 @@ Button {
     background: Rectangle {
         radius: theme.radius
         color: control.highlighted ? theme.accent : "transparent"
-        border.color: control.highlighted ? theme.accent : theme.secondary
+        border.color: control.activeFocus ? theme.foreground : control.highlighted ? theme.accent : theme.secondary
+        border.width: control.activeFocus ? 2 : 1
         opacity: control.down ? 0.7 : control.hovered ? 0.85 : 1
     }
 }

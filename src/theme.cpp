@@ -1,4 +1,5 @@
-// Theme watching follows Omacut (MIT, David Heinemeier Hansson).
+// Theme watching follows Omacut, and the text size Plain (both MIT, David
+// Heinemeier Hansson).
 #include "theme.h"
 
 #include <QDir>
@@ -190,8 +191,16 @@ QColor Theme::accentForeground() const {
 
 QColor Theme::secondary() const {
     const QColor f = foreground(), b = background();
-    auto mix = [](int over, int under) { return qRound(over * .62 + under * .38); };
-    return {mix(f.red(), b.red()), mix(f.green(), b.green()), mix(f.blue(), b.blue())};
+    // As quiet as still reads easily on this background: WCAG's 4.5 to 1,
+    // or the foreground itself where a theme has no more than that.
+    for (double share = .62; share < 1; share += .04) {
+        auto mix = [share](int over, int under) { return qRound(over * share + under * (1 - share)); };
+        const QColor color(mix(f.red(), b.red()), mix(f.green(), b.green()), mix(f.blue(), b.blue()));
+        const double one = luminance(color) + .05, other = luminance(b) + .05;
+        if (std::max(one, other) / std::min(one, other) >= 4.5)
+            return color;
+    }
+    return f;
 }
 
 int Theme::readBaseSize(const QString &path) {

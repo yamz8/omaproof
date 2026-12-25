@@ -106,6 +106,49 @@ private slots:
         QTRY_COMPARE(lean.diagnostics.size(), 1);
     }
 
+    void startsOverWithoutWaiting() {
+        Watched lean;
+        lean.server.start(FAKE_LEAN, file(), "");
+        QTRY_COMPARE(lean.server.state(), LeanServer::State::Ready);
+        QElapsedTimer timer;
+        timer.start();
+        for (int i = 0; i < 5; ++i)
+            lean.server.start(FAKE_LEAN, file(), "sorry");
+        QVERIFY2(timer.elapsed() < 250, qPrintable(QString::number(timer.elapsed())));
+        QTRY_COMPARE(lean.diagnostics.size(), 1);
+    }
+
+    void saysWhenTheTextCrashedLean() {
+        Watched lean;
+        lean.server.start(FAKE_LEAN, file(), "overflow");
+        QTRY_VERIFY(lean.server.crashed());
+        QVERIFY(!lean.server.busy());
+        // A bad import is as fatal to Lean, but its error says what is wrong.
+        lean.server.setText("overflow wrong");
+        QTRY_COMPARE(lean.diagnostics.size(), 1);
+        QTRY_VERIFY(!lean.server.busy());
+        QVERIFY(!lean.server.crashed());
+        lean.server.setText("fine");
+        QTRY_VERIFY(!lean.server.crashed() && !lean.server.busy());
+    }
+
+    void servesAProjectWithLake() {
+        // A lake beside lean, which answers only to `lake serve`.
+        QTemporaryDir bin, project;
+        QVERIFY(QFile::link(FAKE_LEAN, bin.filePath("lean")));
+        QFile lake(bin.filePath("lake"));
+        QVERIFY(lake.open(QIODevice::WriteOnly));
+        lake.write("#!/bin/bash\n[[ $1 == serve ]] && echo \"$PWD\" >" + bin.filePath("served").toUtf8() + " && exec " FAKE_LEAN "\n");
+        lake.close();
+        lake.setPermissions(QFile::ReadOwner | QFile::ExeOwner);
+        QFile lakefile(project.filePath("lakefile.toml"));
+        QVERIFY(lakefile.open(QIODevice::WriteOnly));
+        LeanServer server;
+        server.start(bin.filePath("lean"), project.filePath("Scratch.lean"), "");
+        QTRY_COMPARE(server.state(), LeanServer::State::Ready);
+        QVERIFY(QFile::exists(bin.filePath("served")));
+    }
+
     void reportsALeanThatWontRun() {
         QFile broken(m_dir.filePath("broken"));
         QVERIFY(broken.open(QIODevice::WriteOnly));
@@ -115,6 +158,7 @@ private slots:
         LeanServer server;
         server.start(broken.fileName(), file(), "");
         QTRY_COMPARE(server.state(), LeanServer::State::Failed);
+        QVERIFY(!server.launched());
     }
 };
 

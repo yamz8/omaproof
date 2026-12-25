@@ -2,6 +2,7 @@
 
 #include <QCryptographicHash>
 #include <QLocalSocket>
+#include <QLockFile>
 #include <QStandardPaths>
 
 Instance::Instance(const QString &file, QObject *parent)
@@ -18,6 +19,9 @@ Instance::Instance(const QString &file, QObject *parent)
 }
 
 bool Instance::handOver() {
+    // Two launches at once take turns, or both would find nobody there.
+    QLockFile turn(m_name + ".lock");
+    turn.tryLock(2000);
     QLocalSocket other;
     other.connectToServer(m_name);
     if (other.waitForConnected(300)) {
@@ -29,6 +33,7 @@ bool Instance::handOver() {
     // Nobody answers, so a socket file still there is a crashed run's.
     QLocalServer::removeServer(m_name);
     m_server.setSocketOptions(QLocalServer::UserAccessOption);
-    m_server.listen(m_name);
+    if (!m_server.listen(m_name))
+        qWarning("A second launch will not find this one: %s", qPrintable(m_server.errorString()));
     return false;
 }

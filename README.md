@@ -27,6 +27,8 @@ Type a backslash and a name: `\forall` becomes ∀, `\to` becomes →, `\N` beco
 | Tab | Finish a symbol, or indent |
 | Shift+Tab | Outdent |
 | F8 / Shift+F8 | Next / previous message |
+| Alt+Up / Alt+Down | Scroll the goals |
+| F6 | Go to the buttons, when there are any |
 | Ctrl+/ | Comment or uncomment |
 | Ctrl+Z / Ctrl+Shift+Z | Undo / redo |
 | Ctrl+R | Start Lean again |

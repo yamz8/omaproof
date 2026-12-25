@@ -13,6 +13,8 @@ public:
     explicit Scratch(const QString &path) : m_path(path) {}
 
     QString path() const { return m_path; }
+    // Whether there was a file when it was last read or written.
+    bool exists() const { return m_exists; }
     QString error() const { return m_error; }
 
     // A file that isn't there yet is Ok, and leaves `text` as it was given.

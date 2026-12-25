@@ -24,8 +24,34 @@ ApplicationWindow {
 
     // The text saves itself, so quitting asks only when it couldn't be saved.
     onClosing: function(close) {
-        if (!leaving && !backend.save())
-            close.accepted = false
+        if (leaving || backend.save())
+            return
+        close.accepted = false
+        focusButtons()
+    }
+
+    // The buttons a problem brings, which the editor's Tab doesn't reach.
+    function focusButtons() {
+        const first = [takeTheirs, keepMine, quitAnyway].find(button => button.visible)
+        if (first)
+            first.forceActiveFocus(Qt.TabFocusReason)
+        else if (!leanRuns)
+            setup.focusFirst()
+    }
+
+    function goToMessage(direction) {
+        const row = backend.messageFrom(editor.code.cursorPosition, direction)
+        if (row < 0)
+            return
+        editor.goTo(backend.messageStart(row))
+        proof.showMessage(row)
+    }
+
+    // Buttons go once their problem does, and the keyboard goes back.
+    onLeanRunsChanged: if (leanRuns) editor.code.forceActiveFocus()
+    Connections {
+        target: backend
+        function onSaveProblemChanged() { if (backend.saveProblem === "") editor.code.forceActiveFocus() }
     }
 
     function toggleHelp() { help.opened ? help.close() : help.open() }
@@ -36,8 +62,12 @@ ApplicationWindow {
     Shortcut { sequence: "Ctrl+Q"; onActivated: win.close() }
     Shortcut { sequence: "Ctrl+W"; onActivated: win.close() }
     Shortcut { sequence: "Ctrl+R"; onActivated: backend.startLean() }
-    Shortcut { sequence: "F8"; onActivated: editor.goTo(backend.messageFrom(editor.code.cursorPosition, 1)) }
-    Shortcut { sequence: "Shift+F8"; onActivated: editor.goTo(backend.messageFrom(editor.code.cursorPosition, -1)) }
+    Shortcut { sequence: "F8"; onActivated: win.goToMessage(1) }
+    Shortcut { sequence: "Shift+F8"; onActivated: win.goToMessage(-1) }
+    Shortcut { sequence: "F6"; onActivated: win.focusButtons() }
+    Shortcut { sequence: "Escape"; enabled: !editor.code.activeFocus && !help.visible; onActivated: editor.code.forceActiveFocus() }
+    Shortcut { sequence: "Alt+Up"; onActivated: proof.scrollGoals(-1) }
+    Shortcut { sequence: "Alt+Down"; onActivated: proof.scrollGoals(1) }
     Shortcut { sequence: "Ctrl+/"; onActivated: backend.toggleComment(editor.code.selectionStart, editor.code.selectionEnd) }
 
     Item {
@@ -56,40 +86,51 @@ ApplicationWindow {
                 visible: backend.saveProblem !== ""
                 implicitHeight: banner.implicitHeight + 20
                 color: Qt.alpha(theme.colors.red, 0.18)
-                RowLayout {
+                ColumnLayout {
                     id: banner
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.leftMargin: 16
                     anchors.rightMargin: 16
-                    spacing: 10
+                    spacing: 8
                     Label {
                         Layout.fillWidth: true
-                        text: backend.saveProblem === "changed" ? qsTr("Another program changed the scratch file. Nothing is saved until you pick a version.")
+                        text: backend.saveProblem === "changed" && backend.saveDetail === "nottext" ? qsTr("The changed scratch file isn't UTF-8 text, so it can't be loaded.")
+                            : backend.saveProblem === "changed" && backend.saveDetail !== "" ? qsTr("The changed scratch file can't be loaded. %1").arg(backend.saveDetail)
+                            : backend.saveProblem === "changed" ? qsTr("Another program changed the scratch file. Nothing is saved until you pick a version.")
+                            : backend.saveProblem === "nottext" ? qsTr("The scratch file isn't UTF-8 text, so it is left alone and nothing is saved.")
                             : backend.saveProblem === "unreadable" ? qsTr("The scratch file can't be read, so it is left alone and nothing is saved. %1").arg(backend.saveDetail)
                             : qsTr("The scratch file couldn't be saved. %1").arg(backend.saveDetail)
                         font.pixelSize: theme.textSize + 1
                         horizontalAlignment: Text.AlignLeft
                         wrapMode: Text.Wrap
                     }
-                    PlainButton {
-                        objectName: "takeTheirs"
-                        visible: backend.saveProblem === "changed"
-                        text: qsTr("Load the file")
-                        onClicked: editor.replaceText(backend.takeTheirs())
-                    }
-                    PlainButton {
-                        objectName: "keepMine"
-                        visible: backend.saveProblem === "changed" || backend.saveProblem === "failed"
-                        highlighted: true
-                        text: backend.saveProblem === "changed" ? qsTr("Keep this text") : qsTr("Try again")
-                        onClicked: backend.keepMine()
-                    }
-                    PlainButton {
-                        visible: backend.saveProblem !== ""
-                        text: qsTr("Quit without saving")
-                        onClicked: { win.leaving = true; win.close() }
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 10
+                        PlainButton {
+                            id: takeTheirs
+                            objectName: "takeTheirs"
+                            visible: backend.saveProblem === "changed"
+                            text: qsTr("Load the file")
+                            onClicked: editor.replaceText(backend.takeTheirs())
+                        }
+                        PlainButton {
+                            id: keepMine
+                            objectName: "keepMine"
+                            visible: backend.saveProblem === "changed" || backend.saveProblem === "failed"
+                            highlighted: true
+                            text: backend.saveProblem === "changed" ? qsTr("Keep this text") : qsTr("Try again")
+                            onClicked: backend.keepMine()
+                        }
+                        PlainButton {
+                            id: quitAnyway
+                            objectName: "quitAnyway"
+                            visible: backend.saveProblem !== ""
+                            text: qsTr("Quit without saving")
+                            onClicked: { win.leaving = true; win.close() }
+                        }
                     }
                 }
             }
@@ -116,13 +157,17 @@ ApplicationWindow {
                     Layout.preferredWidth: 42
 
                     ProofPane {
+                        id: proof
                         objectName: "proof"
                         anchors.fill: parent
                         visible: win.leanRuns
                         currentLine: editor.currentLine
                         onMessageChosen: position => editor.goTo(position)
+                        onTyped: text => editor.typeText(text)
+                        onClicked: editor.code.forceActiveFocus()
                     }
                     SetupPage {
+                        id: setup
                         objectName: "setup"
                         anchors.fill: parent
                         visible: !win.leanRuns
@@ -170,5 +215,8 @@ ApplicationWindow {
         }
     }
 
-    HelpOverlay { id: help }
+    HelpOverlay {
+        id: help
+        onQuit: { close(); win.close() }
+    }
 }

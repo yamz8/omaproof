@@ -7,18 +7,40 @@
 #include <QQmlContext>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QSocketNotifier>
 #include <QTimer>
 #include <QUrl>
+
+#include <csignal>
+#include <cstdio>
+#include <sys/socket.h>
+#include <unistd.h>
 
 #include "backend.h"
 #include "instance.h"
 #include "theme.h"
 #include "translator.h"
 
+static int signalSockets[2];
+
 int main(int argc, char *argv[]) {
+    // Answered before QGuiApplication, which can't start without a display.
+    for (int i = 1; i < argc; ++i) {
+        if (qstrcmp(argv[i], "--version") == 0) {
+            puts("omaproof " OMAPROOF_VERSION);
+            return 0;
+        }
+        if (qstrcmp(argv[i], "--help") == 0 || qstrcmp(argv[i], "-h") == 0) {
+            puts("Usage: omaproof [--help | --version]\n\n"
+                 "A scratchpad for Lean proofs. It opens ~/.local/share/omaproof/Scratch.lean,\n"
+                 "and runs the Lean named by OMAPROOF_LEAN, or else the one it finds.");
+            return 0;
+        }
+    }
+
     QGuiApplication app(argc, argv);
     app.setApplicationName("omaproof");
-    app.setApplicationVersion("0.1.0");
+    app.setApplicationVersion(OMAPROOF_VERSION);
 
     // Matches the window to omaproof.desktop, so the compositor (Wayland app_id)
     // and the launcher pick up the installed icon. The compiled-in copy covers
@@ -88,5 +110,24 @@ int main(int argc, char *argv[]) {
         });
     }
 
-    return app.exec();
+    // Logging out or shutting down ends the app with a signal. Handlers can do
+    // next to nothing, so this one only wakes the event loop, which saves.
+    if (socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0, signalSockets) == 0) {
+        auto *asked = new QSocketNotifier(signalSockets[1], QSocketNotifier::Read, &app);
+        QObject::connect(asked, &QSocketNotifier::activated, &app, [&backend, asked] {
+            asked->setEnabled(false);
+            backend.save();
+            QCoreApplication::quit();
+        });
+        for (int signal : {SIGTERM, SIGINT, SIGHUP})
+            std::signal(signal, [](int) {
+                const char byte = 0;
+                [[maybe_unused]] const ssize_t written = write(signalSockets[0], &byte, 1);
+            });
+    }
+
+    const int result = app.exec();
+    // A launch from here on is a new one's to answer; Lean may take a moment to go.
+    instance.release();
+    return result;
 }
