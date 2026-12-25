@@ -7,6 +7,9 @@
 class RealLeanCheck : public QObject {
     Q_OBJECT
 
+private:
+    static bool stopped(const LeanServer &server) { return server.state() == LeanServer::State::Failed; }
+
 private slots:
     void init() { QVERIFY2(!LeanServer::findLean().isEmpty(), "Install Lean to run this check"); }
 
@@ -20,7 +23,8 @@ private slots:
         const QString proof = "theorem swap (p q : Prop) (h : p ∧ q) : q ∧ p := by\n  constructor\n  · exact h.right\n  · exact h.left\n";
         server.start(LeanServer::findLean(), dir.filePath("Scratch.lean"), proof);
         server.requestGoals(1, 13);
-        QTRY_VERIFY_WITH_TIMEOUT(goals.goals.size() == 2, 30000);
+        QTRY_VERIFY_WITH_TIMEOUT(goals.goals.size() == 2 || stopped(server), 30000);
+        QVERIFY2(!stopped(server), qPrintable(server.detail()));
         QVERIFY2(goals.goals[0].contains("⊢ q"), qPrintable(goals.goals[0]));
         QTRY_VERIFY_WITH_TIMEOUT(!server.busy(), 10000);
         QVERIFY(diagnostics.isEmpty());
@@ -93,7 +97,9 @@ private slots:
         connect(&server, &LeanServer::goalsChanged, [&](const auto &now) { goals = now; });
         server.start(LeanServer::findLean(), dir.filePath("Scratch.lean"), "example : 1 = 1 := by\n  rfl\n");
         server.requestGoals(1, 2);
-        QTRY_COMPARE_WITH_TIMEOUT(goals.goals, QStringList{"⊢ 1 = 1"}, 30000);
+        QTRY_VERIFY_WITH_TIMEOUT(!goals.goals.isEmpty() || stopped(server), 30000);
+        QVERIFY2(!stopped(server), qPrintable(server.detail()));
+        QCOMPARE(goals.goals, QStringList{"⊢ 1 = 1"});
     }
 };
 

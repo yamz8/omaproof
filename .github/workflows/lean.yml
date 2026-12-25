@@ -31,6 +31,8 @@ jobs:
           chown -R tester .
           sed -i 's/^#en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen
           locale-gen
+          # Lean's server stops without a time zone, which a container has none of.
+          ln -sf /usr/share/zoneinfo/UTC /etc/localtime
 
       - name: Install Lean
         run: su tester -c 'curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:stable && ~/.elan/bin/lean --version'
