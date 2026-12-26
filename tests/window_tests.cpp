@@ -778,6 +778,43 @@ private slots:
         });
     }
 
+    void namesTypedBeforeLeanIsReadyStillCome() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean");
+        QVERIFY(write(file, "exact "));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *) {
+            QTRY_COMPARE(backend.lean(), QString("ready"));
+            qputenv("FAKE_LEAN_STARTS_IN", "800");
+            const auto fast = qScopeGuard([] { qunsetenv("FAKE_LEAN_STARTS_IN"); });
+            backend.startLean();
+            type(window, "al");
+            QTest::qWait(400);
+            QVERIFY(backend.lean() != "ready");
+            QTRY_COMPARE(backend.lean(), QString("ready"));
+            QTRY_VERIFY(backend.names()->open());
+        });
+    }
+
+    // As when an edited import has Lean start over.
+    void namesAreAskedForAgainWhenLeanStartsOver() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean");
+        QVERIFY(write(file, "fickle "));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *) {
+            Names &names = *backend.names();
+            QTRY_COMPARE(backend.lean(), QString("ready"));
+            type(window, "al");
+            QTRY_VERIFY(names.open());
+            // Not for a word that was left meanwhile.
+            QTest::keyClick(window, Qt::Key_Escape);
+            type(window, " be");
+            QTest::qWait(60);
+            QTest::keyClick(window, Qt::Key_Escape);
+            QTest::qWait(700);
+            QVERIFY(!names.open());
+        });
+    }
+
     // An answer to an earlier word, which is let through rather than cancelled,
     // is not shown for the next.
     void slowNamesAreForTheWordTheyWereAskedFor() {

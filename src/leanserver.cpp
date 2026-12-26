@@ -220,13 +220,19 @@ QJsonObject LeanServer::at(int line, int column) const {
 }
 
 void LeanServer::requestNames(int line, int column) {
-    if (m_state != State::Ready)
-        return;
-    m_namesWanted = m_namesId < 0;
-    if (m_namesWanted)
-        m_namesId = request("textDocument/completion", at(line, column));
-    else
+    // Lean is still starting: ask once it has.
+    if (m_state != State::Ready) {
         m_nextNames = {line, column};
+        return;
+    }
+    m_namesWanted = m_namesId < 0;
+    if (m_namesWanted) {
+        m_nextNames = {-1, -1};
+        m_askedNames = {line, column};
+        m_namesId = request("textDocument/completion", at(line, column));
+    } else {
+        m_nextNames = {line, column};
+    }
 }
 
 void LeanServer::forgetNames() {
@@ -315,6 +321,9 @@ void LeanServer::handle(const QJsonObject &message) {
         const QJsonObject error = message.value("error").toObject();
         if (id < 0)
             return;
+        // The text changed, or Lean started over (an edited import), while it
+        // was working the answer out: ask again.
+        static const QList<int> again{-32801, -32901, -32902};
         if (id == m_initializeId) {
             m_initializeId = -1;
             if (!error.isEmpty()) {
@@ -326,11 +335,22 @@ void LeanServer::handle(const QJsonObject &message) {
             openDocument();
             if (m_wantsGoals)
                 askGoals();
+            if (m_nextNames.first >= 0)
+                requestNames(m_nextNames.first, m_nextNames.second);
         } else if (m_suggestionIds.contains(id)) {
             const auto [line, column] = m_suggestionIds.take(id);
             readSuggestions(line, column, message.value("result").toArray());
         } else if (id == m_namesId) {
             m_namesId = -1;
+            if (again.contains(error.value("code").toInt())) {
+                if (m_namesWanted)
+                    m_nextNames = m_askedNames;
+                QTimer::singleShot(150, m_process, [this] {
+                    if (m_namesId < 0 && m_nextNames.first >= 0)
+                        requestNames(m_nextNames.first, m_nextNames.second);
+                });
+                return;
+            }
             if (m_nextNames.first >= 0) {
                 const auto [line, column] = std::exchange(m_nextNames, {-1, -1});
                 requestNames(line, column);
@@ -356,9 +376,6 @@ void LeanServer::handle(const QJsonObject &message) {
                           start.value("line").toInt(), start.value("character").toInt());
         } else if (id == m_goalId || id == m_termId) {
             (id == m_goalId ? m_goalId : m_termId) = -1;
-            // The text changed, or Lean started over (an edited import),
-            // while it was working the answer out: ask again.
-            static const QList<int> again{-32801, -32901, -32902};
             if (again.contains(error.value("code").toInt())) {
                 cancelGoals();
                 QTimer::singleShot(150, m_process, [this] {

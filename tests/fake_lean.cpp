@@ -73,6 +73,7 @@ int main() {
         const QJsonObject params = message.value("params").toObject(), document = params.value("textDocument").toObject();
         const QJsonValue id = message.value("id");
         if (method == "initialize") {
+            QThread::msleep(qEnvironmentVariableIntValue("FAKE_LEAN_STARTS_IN"));
             send({{"id", id}, {"result", QJsonObject{{"capabilities", QJsonObject{}}}}});
             send({{"id", "register"}, {"method", "client/registerCapability"}, {"params", QJsonObject{}}});
         } else if (method == "textDocument/didOpen") {
@@ -116,6 +117,11 @@ int main() {
         } else if (method == "textDocument/completion") {
             if (text.contains("gradual"))
                 QThread::msleep(400);
+            static int refused = 0;
+            if (text.contains("fickle") && refused++ % 3 < 2) {
+                send({{"id", id}, {"error", QJsonObject{{"code", -32901}, {"message", "worker exited"}}}});
+                continue;
+            }
             // Whatever was typed, as Lean's own choice is a loose one. In a
             // theorem's line a name is being made up.
             const QString line = text.split('\n').value(params.value("position").toObject().value("line").toInt());

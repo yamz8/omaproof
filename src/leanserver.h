@@ -126,7 +126,7 @@ private:
     QHash<int, QPair<int, int>> m_suggestionIds;
     QSet<QString> m_asked;
     bool m_namesWanted = false;
-    QPair<int, int> m_nextNames{-1, -1};
+    QPair<int, int> m_askedNames{-1, -1}, m_nextNames{-1, -1};
     int m_line = 0, m_column = 0;
     bool m_wantsGoals = false, m_launched = true;
     Goals m_pending;
