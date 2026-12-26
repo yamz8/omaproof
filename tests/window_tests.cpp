@@ -730,7 +730,7 @@ private slots:
     void theCursorStaysOnScreenInASmallerWindow() {
         QTemporaryDir data;
         const QString file = data.filePath("Scratch.lean");
-        QVERIFY(write(file, QByteArray("line\n").repeated(25)));
+        QVERIFY(write(file, QByteArray("line\n").repeated(60)));
         withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &, QObject *editor) {
             auto *area = qobject_cast<QQuickItem *>(editor), *flick = window->findChild<QQuickItem *>("editorFlick");
             const auto shown = [&] {
