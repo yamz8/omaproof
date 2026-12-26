@@ -36,9 +36,9 @@ Item {
         return severity === 1 ? theme.colors.red : severity === 2 ? theme.colors.yellow : theme.colors.blue
     }
 
-    // Lean's mark for a name that can't be written, ✝, as text rather than as
-    // the picture some fonts have for it.
-    function plainMarks(text) { return text.replace(/✝(?!\uFE0E)/g, "✝\uFE0E") }
+    // Lean's mark for a name that can't be written, ✝, as the dagger code fonts
+    // have; the other is drawn as a picture.
+    function plainMarks(text) { return text.replace(/✝/g, "†") }
 
     // A goal as Lean prints it, with its name quiet and what's to prove in the accent.
     function goalHtml(goal) {

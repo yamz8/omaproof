@@ -927,6 +927,9 @@ private slots:
             QCOMPARE(brief(message, {"case a\n⊢ p"}), message);
             QCOMPARE(brief(message, {}), message);
             QCOMPARE(brief("other\n⊢ p", {"⊢ p"}), QString("other\n⊢ p"));
+            QVariant shown;
+            QMetaObject::invokeMethod(proof, "goalHtml", qReturnArg(shown), QVariant("a✝ : Nat"));
+            QVERIFY(shown.toString().contains("a† : Nat"));
         });
     }
 
