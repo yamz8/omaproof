@@ -749,6 +749,35 @@ private slots:
         });
     }
 
+    // All at once, as they come when the window was busy for a moment.
+    void keysInABurstBecomeSymbols() {
+        QTemporaryDir data;
+        withWindow(data.filePath("Scratch.lean"), FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *editor) {
+            for (int size : {1, 2, 3, 5, 8, 100}) {
+                backend.replace("");
+                QTest::qWait(20);
+                const QString typed = "(hab : a \\le b) : a + c \\le b \\to\\to \\and x";
+                for (int i = 0; i < typed.size(); ++i) {
+                    QCoreApplication::postEvent(window, new QKeyEvent(QEvent::KeyPress, 0, Qt::NoModifier, QString(typed[i])));
+                    if (i % size == size - 1)
+                        QTest::qWait(1);
+                }
+                QTest::qWait(30);
+                QCOMPARE(editor->property("text").toString(), QString("(hab : a ≤ b) : a + c ≤ b →→ ∧ x"));
+            }
+            // The key that finishes a name may come along with it.
+            for (const auto &[key, result] : {std::pair{Qt::Key_Tab, "x ≤ α"}, {Qt::Key_Return, "x ≤ α\n"}}) {
+                backend.replace("");
+                QTest::qWait(20);
+                for (const QChar c : QString("x \\le \\alp"))
+                    QCoreApplication::postEvent(window, new QKeyEvent(QEvent::KeyPress, 0, Qt::NoModifier, QString(c)));
+                QCoreApplication::postEvent(window, new QKeyEvent(QEvent::KeyPress, key, Qt::NoModifier, "\t"));
+                QTest::qWait(30);
+                QCOMPARE(editor->property("text").toString(), QString(result));
+            }
+        });
+    }
+
     // An answer to an earlier word, which is let through rather than cancelled,
     // is not shown for the next.
     void slowNamesAreForTheWordTheyWereAskedFor() {

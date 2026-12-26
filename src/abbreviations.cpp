@@ -148,12 +148,16 @@ void Abbreviations::process() {
             expand(length);
         else
             clear();
-        // What ended the name may be the next one's backslash.
+        // What ended the name may be the next one's backslash; and when keys
+        // came in a burst, there may be another further on.
         const int shifted = end + m_document->characterCount() - before;
-        if (name.size() == length || m_document->characterAt(shifted - rest) != '\\')
+        int next = shifted - rest;
+        while (next < shifted && m_document->characterAt(next) != '\\')
+            ++next;
+        if (next == shifted)
             return;
         m_start = QTextCursor(m_document);
-        m_start.setPosition(shifted - rest);
+        m_start.setPosition(next);
         m_start.setKeepPositionOnInsert(true);
         m_end = shifted;
     }
@@ -178,6 +182,8 @@ void Abbreviations::setCursor(int position) {
 }
 
 bool Abbreviations::finish() {
+    if (m_queued)
+        process();
     if (m_start.isNull())
         return false;
     const QString name = typed();

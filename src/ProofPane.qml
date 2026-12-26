@@ -36,9 +36,13 @@ Item {
         return severity === 1 ? theme.colors.red : severity === 2 ? theme.colors.yellow : theme.colors.blue
     }
 
+    // Lean's mark for a name that can't be written, ✝, as text rather than as
+    // the picture some fonts have for it.
+    function plainMarks(text) { return text.replace(/✝(?!\uFE0E)/g, "✝\uFE0E") }
+
     // A goal as Lean prints it, with its name quiet and what's to prove in the accent.
     function goalHtml(goal) {
-        const escaped = goal.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        const escaped = plainMarks(goal).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
         let conclusion = false
         const lines = escaped.split("\n").map(line => {
             conclusion = conclusion || line.startsWith("⊢")
@@ -243,7 +247,7 @@ Item {
                     Code {
                         objectName: "messageText"
                         textFormat: TextEdit.PlainText
-                        text: pane.brief(card.message, backend.goals)
+                        text: pane.plainMarks(pane.brief(card.message, backend.goals))
                         onTapped: pane.messageChosen(card.start)
                     }
                     // One needs no more said than the message does; of several,
