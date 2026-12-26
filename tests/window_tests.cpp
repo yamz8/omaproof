@@ -868,8 +868,11 @@ private slots:
             QRectF box;
             QMetaObject::invokeMethod(editor, "positionToRectangle", qReturnArg(box), 2);
             QTest::mouseMove(window, area->mapToScene(box.center()).toPoint());
-            QTest::qWait(50);
+            // Not one the window only found there, though.
+            QTest::qWait(800);
+            QVERIFY(!info->isVisible());
             QTest::mouseMove(window, area->mapToScene(box.center()).toPoint() + QPoint(2, 0));
+            QTest::mouseMove(window, area->mapToScene(box.center()).toPoint() + QPoint(1, 0));
             QTRY_VERIFY(info->isVisible());
             QCOMPARE(info->property("code").toString(), QString("exact : Type"));
             QTest::mouseMove(window, area->mapToScene(box.center()).toPoint() + QPoint(200, 200));

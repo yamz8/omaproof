@@ -278,16 +278,20 @@ Item {
 
             HoverHandler {
                 id: mouse
-                property point last
+                property var last: null
                 // The text moves under a mouse that rests, too.
                 onPointChanged: {
-                    const now = point.scenePosition
-                    if (now.x === last.x && now.y === last.y)
+                    if (!hovered)
                         return
+                    // Where it is first seen isn't a move: the window may have
+                    // opened under it.
+                    const before = last, now = Qt.point(point.scenePosition.x, point.scenePosition.y)
                     last = now
+                    if (!before || now.x === before.x && now.y === before.y)
+                        return
                     pane.leaveInfo()
                 }
-                onHoveredChanged: if (!hovered) pane.leaveInfo()
+                onHoveredChanged: if (!hovered) { last = null; pane.leaveInfo() }
             }
             Timer {
                 id: rest
