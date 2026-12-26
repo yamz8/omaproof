@@ -609,6 +609,33 @@ private slots:
         });
     }
 
+    // An answer to an earlier word, which is let through rather than cancelled,
+    // is not shown for the next.
+    void slowNamesAreForTheWordTheyWereAskedFor() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean");
+        QVERIFY(write(file, "gradual "));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *) {
+            Names &names = *backend.names();
+            QTRY_COMPARE(backend.lean(), QString("ready"));
+            type(window, "be");
+            QTest::qWait(150);
+            type(window, " alp");
+            QSignalSpy shown(&names, &Names::changed);
+            QTRY_VERIFY(names.open());
+            QCOMPARE(names.list().first(), QString("alpha"));
+            // And one that is on its way when the line ends, not at all.
+            QTest::keyClick(window, Qt::Key_Escape);
+            type(window, " be");
+            QTest::qWait(150);
+            QTest::keyClick(window, Qt::Key_Return);
+            QTest::qWait(900);
+            QVERIFY(!names.open());
+            type(window, "be");
+            QTRY_COMPARE(names.list(), (QStringList{"beta", "alphabet"}));
+        });
+    }
+
     void namesStayAwayWhereOneIsMadeUp() {
         QTemporaryDir data;
         const QString file = data.filePath("Scratch.lean");

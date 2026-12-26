@@ -61,7 +61,11 @@ public:
     void start(const QString &lean, const QString &file, const QString &text);
     void setText(const QString &text);
     void requestGoals(int line, int column);
+    // One at a time, the last asked for next: with a library such as Mathlib the
+    // first answer takes Lean minutes, which a cancelled request would lose.
     void requestNames(int line, int column);
+    // The answer on its way is no longer wanted.
+    void forgetNames();
     void requestNameDetail(const Name &name);
     // What the name or the tactic at a position is.
     void requestInfo(int line, int column);
@@ -121,6 +125,8 @@ private:
     // and the messages asked about.
     QHash<int, QPair<int, int>> m_suggestionIds;
     QSet<QString> m_asked;
+    bool m_namesWanted = false;
+    QPair<int, int> m_nextNames{-1, -1};
     int m_line = 0, m_column = 0;
     bool m_wantsGoals = false, m_launched = true;
     Goals m_pending;

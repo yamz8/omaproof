@@ -22,7 +22,7 @@ Type a backslash and a name: `\forall` becomes ∀, `\to` becomes →, `\and` be
 
 ## Names
 
-As you type a name Lean knows, those that continue it appear below, with the type of the chosen one. Tab takes it. Return still ends the line, unless you went to a name with the arrows. The list stays away where you are making up a name of your own; Ctrl+Space brings it anywhere.
+As you type a name Lean knows, those that continue it appear below, with the type of the chosen one. Tab takes it. Return still ends the line, unless you went to a name with the arrows. The list stays away where you are making up a name of your own; Ctrl+Space brings it anywhere. With Mathlib, Lean needs a while to gather its names the first time, minutes on a small computer; the goals don't wait for it.
 
 Rest the mouse on a name or a tactic, or press Ctrl+I at the cursor, to see what it is.
 

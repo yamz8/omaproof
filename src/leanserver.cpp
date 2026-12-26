@@ -8,6 +8,7 @@
 #include <QStandardPaths>
 #include <QTimer>
 #include <QUrl>
+#include <utility>
 
 LeanServer::LeanServer(QObject *parent) : QObject(parent) {}
 
@@ -104,6 +105,7 @@ void LeanServer::stop(bool wait) {
     m_errors.clear();
     m_initializeId = m_goalId = m_termId = m_namesId = m_detailId = m_infoId = -1;
     m_suggestionIds.clear();
+    forgetNames();
 }
 
 void LeanServer::setState(State state, const QString &detail) {
@@ -218,9 +220,18 @@ QJsonObject LeanServer::at(int line, int column) const {
 }
 
 void LeanServer::requestNames(int line, int column) {
-    cancel(&m_namesId);
-    if (m_state == State::Ready)
+    if (m_state != State::Ready)
+        return;
+    m_namesWanted = m_namesId < 0;
+    if (m_namesWanted)
         m_namesId = request("textDocument/completion", at(line, column));
+    else
+        m_nextNames = {line, column};
+}
+
+void LeanServer::forgetNames() {
+    m_namesWanted = false;
+    m_nextNames = {-1, -1};
 }
 
 void LeanServer::requestNameDetail(const Name &name) {
@@ -320,6 +331,13 @@ void LeanServer::handle(const QJsonObject &message) {
             readSuggestions(line, column, message.value("result").toArray());
         } else if (id == m_namesId) {
             m_namesId = -1;
+            if (m_nextNames.first >= 0) {
+                const auto [line, column] = std::exchange(m_nextNames, {-1, -1});
+                requestNames(line, column);
+                return;
+            }
+            if (!m_namesWanted)
+                return;
             QList<Name> names;
             for (const QJsonValue &value : result.value("items").toArray())
                 names << Name{value.toObject().value("label").toString(), value.toObject()};

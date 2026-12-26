@@ -114,6 +114,8 @@ int main() {
                 actions << action("exact two", from);
             send({{"id", id}, {"result", actions}});
         } else if (method == "textDocument/completion") {
+            if (text.contains("gradual"))
+                QThread::msleep(400);
             // Whatever was typed, as Lean's own choice is a loose one. In a
             // theorem's line a name is being made up.
             const QString line = text.split('\n').value(params.value("position").toObject().value("line").toInt());

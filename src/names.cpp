@@ -248,6 +248,7 @@ void Names::dismiss() {
 }
 
 void Names::close() {
+    m_server->forgetNames();
     m_start = -1;
     m_wanted = m_answered = m_explicit = false;
     m_asked.clear();
