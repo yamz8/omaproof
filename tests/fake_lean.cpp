@@ -120,7 +120,7 @@ int main() {
             // theorem's line a name is being made up.
             const QString line = text.split('\n').value(params.value("position").toObject().value("line").toInt());
             QJsonArray items;
-            for (const char *name : {"Deep.alpha", "beta", "alphabet", "alpha", "an_alpha", "Alp", "alpha"})
+            for (const char *name : {"Deep.alpha", "beta", "alphabet", "alpha", "an_alpha", "Alp", "alpha", "x1"})
                 items << QJsonObject{{"label", name}, {"data", name}};
             send({{"id", id}, {"result", QJsonObject{{"isIncomplete", line.contains("theorem")}, {"items", items}}}});
         } else if (method == "completionItem/resolve") {
@@ -134,6 +134,8 @@ int main() {
             const QJsonObject position = params.value("position").toObject();
             const int line = position.value("line").toInt(), column = position.value("character").toInt();
             const QString code = text.split('\n').value(line);
+            if (text.contains("pensive"))
+                QThread::msleep(400);
             int from = column;
             while (from > 0 && code[from - 1].isLetter())
                 --from;

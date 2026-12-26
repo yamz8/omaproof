@@ -166,7 +166,7 @@ private:
     LeanServer m_server;
     LeanServer::Goals m_goals;
     Abbreviations m_abbreviations, m_findAbbreviations;
-    Names m_names{&m_server};
+    Names m_names{&m_server, &m_abbreviations};
     Highlighter *m_highlighter = nullptr;
     QPointer<QTextDocument> m_document;
     MessageModel m_messages;

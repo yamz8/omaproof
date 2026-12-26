@@ -22,6 +22,8 @@ public:
     // Expands what has been typed so far, as Tab and Enter do. False when no
     // abbreviation is being typed.
     bool finish();
+    // Whether a name is being typed.
+    bool active() const { return !m_start.isNull(); }
     // Leaving a name finishes it too.
     void setCursor(int position);
 

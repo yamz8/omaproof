@@ -10,7 +10,13 @@ Rectangle {
     property rect word
     signal taken(int index)
 
-    readonly property bool below: word.y + word.height + height <= parent.height || word.y < height
+    // The rows that fit where there is more room for them, with the three lines
+    // that say what the name is.
+    readonly property real above: word.y - 4
+    readonly property real under: parent.height - word.y - word.height - 4
+    readonly property real about: 3 * lines.height + 15
+    readonly property bool below: under >= Math.min(list.count, 8) * list.row + about || under >= above
+    readonly property int rows: Math.max(1, Math.min(list.count, 8, Math.floor(((below ? under : above) - about) / list.row)))
     readonly property real longest: names.list.reduce((most, name) => Math.max(most, metrics.advanceWidth(name)), 0)
     width: Math.min(parent.width - 16, theme.textSize * 44, Math.max(theme.textSize * 24, longest + 32))
     height: list.height + (detail.visible ? detail.height + 13 : 0) + 2
@@ -31,7 +37,7 @@ Rectangle {
         x: 1
         y: 1
         width: parent.width - 2
-        height: Math.min(count, 8) * row
+        height: box.rows * row
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         model: box.names.list
@@ -74,7 +80,7 @@ Rectangle {
     Text {
         id: detail
         objectName: "nameDetail"
-        visible: text !== ""
+        visible: text !== "" && (box.below ? box.under : box.above) >= box.about + list.row
         x: 10
         y: list.height + 7
         width: parent.width - 20
@@ -86,6 +92,10 @@ Rectangle {
         wrapMode: Text.Wrap
         maximumLineCount: 3
         elide: Text.ElideRight
+    }
+    FontMetrics {
+        id: lines
+        font: detail.font
     }
     FontMetrics {
         id: metrics

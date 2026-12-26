@@ -68,7 +68,7 @@ ApplicationWindow {
     Shortcut { sequence: "F8"; onActivated: win.goToMessage(1) }
     Shortcut { sequence: "Shift+F8"; onActivated: win.goToMessage(-1) }
     Shortcut { sequence: "F6"; onActivated: win.focusButtons() }
-    Shortcut { sequence: "Escape"; enabled: (find.visible || !editor.code.activeFocus) && !help.visible; onActivated: find.close() }
+    Shortcut { sequence: "Escape"; enabled: (find.visible || !editor.code.activeFocus) && !help.visible && !(editor.code.activeFocus && (editor.infoOpen || backend.names.open)); onActivated: find.close() }
     Shortcut { sequence: "Ctrl+F"; onActivated: find.open() }
     Shortcut { sequence: "F3"; onActivated: find.visible ? find.step(1) : find.open() }
     Shortcut { sequence: "Shift+F3"; onActivated: find.visible ? find.step(-1) : find.open() }

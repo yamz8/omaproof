@@ -7,6 +7,7 @@
 #include <QTextDocument>
 #include <QTimer>
 
+#include "abbreviations.h"
 #include "leanserver.h"
 
 // The names Lean knows that continue the word being typed. The list comes by
@@ -23,7 +24,7 @@ class Names : public QObject {
     Q_PROPERTY(int start READ start NOTIFY changed)
 
 public:
-    explicit Names(LeanServer *server, QObject *parent = nullptr);
+    Names(LeanServer *server, const Abbreviations *symbols, QObject *parent = nullptr);
 
     void setDocument(QTextDocument *document);
     void setCursor(int position);
@@ -38,12 +39,15 @@ public:
 
     // Asks for the names here, whatever is before the cursor. The next sync does it.
     void ask();
+    // Keys can come faster than the list follows the text; this catches it up,
+    // for a key that is about to act on the list.
+    Q_INVOKABLE void settle();
     Q_INVOKABLE void move(int by);
     // Whether the user went to a name, so that Return takes it.
     Q_INVOKABLE bool chosen() const { return open() && m_chosen; }
     // Writes the name; where the cursor goes, or -1.
     Q_INVOKABLE int take(int index);
-    void close();
+    Q_INVOKABLE void close();
     // Closes it, until another word is begun.
     Q_INVOKABLE void dismiss();
 
@@ -59,7 +63,8 @@ private:
         int start = 0;     // Of the part after the last dot.
         QString part;      // That part, up to the cursor.
         bool dotted = false, more = false; // More of it follows the cursor.
-        QChar before;      // What is before the word, or before its dot.
+        QChar before;      // What is before the dot.
+        bool number = false; // What is before the dot is one.
     };
     Word word() const;
     void look();
@@ -68,6 +73,7 @@ private:
     void askDetail();
 
     LeanServer *m_server;
+    const Abbreviations *m_symbols;
     QPointer<QTextDocument> m_document;
     QTimer m_look;
     int m_cursor = 0, m_count = 0;

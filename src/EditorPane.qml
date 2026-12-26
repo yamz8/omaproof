@@ -55,21 +55,37 @@ Item {
         area.forceActiveFocus()
     }
     function askNames() {
-        info.visible = false
+        dropInfo()
         backend.askNames()
     }
 
     // What a name is: asked with a key at the cursor, or by resting the mouse on it.
+    // It may take Lean a while, and by then not be wanted any more.
     property bool infoAsked: false
+    property bool infoWanted: false
+    function askInfo(position, asked) {
+        infoAsked = asked
+        infoWanted = true
+        backend.askInfo(position)
+    }
+    // The mouse moved on, perhaps to the card itself.
+    function leaveInfo() {
+        if (!infoAsked)
+            infoWanted = false
+        rest.restart()
+    }
+    function dropInfo() {
+        info.visible = false
+        infoWanted = false
+    }
     readonly property bool infoOpen: info.visible
     function toggleInfo() {
         if (info.visible) {
-            info.visible = false
+            dropInfo()
             return
         }
-        backend.names.dismiss()
-        infoAsked = true
-        backend.askInfo(area.cursorPosition)
+        backend.names.close()
+        askInfo(area.cursorPosition, true)
     }
     function scrollInfo(direction) { info.scroll(direction) }
 
@@ -116,11 +132,16 @@ Item {
         function onFileChanged(text) { pane.replaceText(text) }
         function onInformed(code, prose, position) {
             const nothing = code === "" && prose === ""
-            if (nothing && !pane.infoAsked || backend.names.open)
+            if (!pane.infoWanted || nothing && !pane.infoAsked || backend.names.open)
                 return
             info.at = nothing ? area.cursorPosition : position
             info.show(code, nothing ? qsTr("Nothing to show here.") : prose)
         }
+    }
+
+    Connections {
+        target: backend.names
+        function onChanged() { if (backend.names.open) pane.dropInfo() }
     }
 
     FontMetrics {
@@ -179,8 +200,29 @@ Item {
         acceptedButtons: Qt.NoButton
         contentWidth: area.width
         contentHeight: area.height
-        onContentYChanged: pane.updateLines()
-        onHeightChanged: pane.updateLines()
+        onContentYChanged: {
+            pane.updateLines()
+            pane.dropInfo()
+            // Scrolled out of sight, the word has no names to pick from.
+            if (backend.names.open) {
+                const word = pane.boxAt(backend.names.start)
+                if (word.y < 0 || word.y + word.height > height)
+                    backend.names.close()
+            }
+        }
+        // A cursor that was on screen stays there when the pane changes size.
+        property real lastHeight: 0
+        property real lastWidth: 0
+        function fit() {
+            const box = area.cursorRectangle
+            const shown = box.y >= contentY && box.y < contentY + lastHeight && box.x >= contentX && box.x < contentX + lastWidth
+            lastHeight = height
+            lastWidth = width
+            if (shown)
+                reveal()
+        }
+        onWidthChanged: fit()
+        onHeightChanged: { fit(); pane.updateLines() }
 
         ScrollBar.vertical: ScrollBar {}
         ScrollBar.horizontal: ScrollBar {}
@@ -227,11 +269,12 @@ Item {
             bottomPadding: 16
             background: Rectangle { color: "transparent" }
 
-            onCursorPositionChanged: { info.visible = false; backend.setCursor(cursorPosition) }
-            onTextChanged: { info.visible = false; backend.leftToRight(textDocument); pane.revision++ }
+            onCursorPositionChanged: { pane.dropInfo(); backend.setCursor(cursorPosition) }
+            onTextChanged: { pane.dropInfo(); backend.leftToRight(textDocument); pane.revision++ }
             // A click has its own business, such as the menu.
-            onPressed: { rest.stop(); info.visible = false }
-            onActiveFocusChanged: if (!activeFocus) backend.names.dismiss()
+            onPressed: { rest.stop(); pane.dropInfo() }
+            onActiveFocusChanged: if (!activeFocus) { backend.names.close(); pane.dropInfo() }
+            onSelectedTextChanged: if (selectedText !== "") backend.names.close()
 
             HoverHandler {
                 id: mouse
@@ -242,9 +285,9 @@ Item {
                     if (now.x === last.x && now.y === last.y)
                         return
                     last = now
-                    rest.restart()
+                    pane.leaveInfo()
                 }
-                onHoveredChanged: if (!hovered) rest.restart()
+                onHoveredChanged: if (!hovered) pane.leaveInfo()
             }
             Timer {
                 id: rest
@@ -252,14 +295,15 @@ Item {
                 onTriggered: {
                     if (info.hovered || info.visible && pane.infoAsked)
                         return
-                    info.visible = false
+                    if (pane.infoWanted && pane.infoAsked)
+                        return
+                    pane.dropInfo()
                     const at = mouse.point.position, position = area.positionAt(at.x, at.y), box = area.positionToRectangle(position)
                     if (!mouse.hovered || mouse.point.pressedButtons || backend.names.open || area.selectedText !== ""
                             || at.y > box.y + box.height || Math.abs(at.x - box.x) > metrics.averageCharacterWidth)
                         return
-                    pane.infoAsked = false
                     // The letter it is on, rather than the nearest gap between two.
-                    backend.askInfo(position > 0 && at.x < box.x ? position - 1 : position)
+                    pane.askInfo(position > 0 && at.x < box.x ? position - 1 : position, false)
                 }
             }
             onContentHeightChanged: pane.updateLines()
@@ -287,6 +331,7 @@ Item {
                     return
                 let position = -1
                 const names = backend.names
+                names.settle()
                 if (names.open && (event.key === Qt.Key_Up || event.key === Qt.Key_Down) && !(event.modifiers & Qt.ShiftModifier))
                     names.move(event.key === Qt.Key_Up ? -1 : 1)
                 else if (names.open && (event.key === Qt.Key_PageUp || event.key === Qt.Key_PageDown) && !(event.modifiers & Qt.ShiftModifier))
@@ -296,7 +341,7 @@ Item {
                     position = names.take(names.index)
                 else if (event.key === Qt.Key_Escape) {
                     names.dismiss()
-                    info.visible = false
+                    pane.dropInfo()
                 } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
                     position = backend.newline(area.selectionStart, area.selectionEnd)
                 else if (event.key === Qt.Key_Tab)

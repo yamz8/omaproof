@@ -14,7 +14,8 @@ bool inName(QChar c) {
 }
 }
 
-Names::Names(LeanServer *server, QObject *parent) : QObject(parent), m_server(server) {
+Names::Names(LeanServer *server, const Abbreviations *symbols, QObject *parent)
+    : QObject(parent), m_server(server), m_symbols(symbols) {
     // Once the edit and the cursor's move that follows it are both through.
     m_look.setSingleShot(true);
     m_look.setInterval(0);
@@ -74,8 +75,15 @@ Names::Word Names::word() const {
     word.part = line.mid(from, end - from);
     word.more = end < line.size() && inName(line[end]);
     word.dotted = from > 0 && line[from - 1] == '.';
-    const int before = from - (word.dotted ? 2 : 1);
-    word.before = before >= 0 ? line[before] : QChar(' ');
+    word.before = word.dotted && from > 1 ? line[from - 2] : QChar(' ');
+    // As in 1.5, though not in h.1 or h1.
+    int owner = from - 1;
+    while (word.dotted && owner > 0 && (inName(line[owner - 1]) || line[owner - 1] == '.'))
+        --owner;
+    if (word.dotted && owner < from - 1) {
+        const QString whole = line.mid(owner, from - 1 - owner);
+        word.number = std::all_of(whole.begin(), whole.end(), [](QChar c) { return c.isDigit() || c == '.'; });
+    }
     return word;
 }
 
@@ -84,7 +92,7 @@ void Names::look() {
         return;
     const bool edited = std::exchange(m_edited, false), typed = std::exchange(m_typed, false);
     const Word now = word();
-    if (now.start != m_dismissed)
+    if (now.start != m_dismissed || now.part.isEmpty())
         m_dismissed = -1;
     if (!edited) {
         // The cursor went elsewhere.
@@ -99,11 +107,11 @@ void Names::look() {
     }
     if (same && m_wanted)
         return;
-    // One letter says too little, and a number is no name. A symbol's name
-    // follows a backslash.
-    const bool begun = now.dotted ? (inName(now.before) && !now.before.isDigit()) || now.before == ')' || now.before == QChar(0x27E9)
-                                  : now.part.size() >= 2;
-    const bool wants = begun && !now.more && now.before != '\\' && (now.part.isEmpty() || !now.part[0].isDigit());
+    // One letter says too little, unless it follows something with a dot, and
+    // a number is no name. A symbol's name isn't one of Lean's.
+    const bool owned = now.dotted && !now.number && (inName(now.before) || QString(")]}\u27E9").contains(now.before));
+    const bool wants = (owned || now.part.size() >= 2) && !now.more && !m_symbols->active()
+                       && (now.part.isEmpty() || !now.part[0].isDigit());
     // Taking letters away keeps an open list, and doesn't bring one.
     if (!wants || now.start == m_dismissed || !(typed || (m_start == now.start && open()))) {
         close();
@@ -128,11 +136,15 @@ void Names::ask() {
     m_wanted = m_explicit = true;
 }
 
-void Names::synced() {
+void Names::settle() {
     if (m_look.isActive()) {
         m_look.stop();
         look();
     }
+}
+
+void Names::synced() {
+    settle();
     if (!m_wanted || m_start < 0)
         return;
     m_wanted = false;
@@ -187,9 +199,8 @@ QList<LeanServer::Name> Names::match(const QList<LeanServer::Name> &names, const
 void Names::filter() {
     const QString typed = word().part;
     QList<LeanServer::Name> found = match(m_names, typed, most);
-    // Nothing is left to say once the only one is written out.
-    if (found.size() == 1 && found[0].label == typed)
-        found.clear();
+    // One that is written out has nothing left to give.
+    found.removeIf([&](const LeanServer::Name &name) { return name.label == typed; });
     show(found);
 }
 
@@ -228,7 +239,8 @@ void Names::move(int by) {
 }
 
 int Names::take(int index) {
-    if (index < 0 || index >= m_list.size() || !m_document || m_start > m_cursor)
+    settle();
+    if (index < 0 || index >= m_list.size() || word().start != m_start)
         return -1;
     const QString name = m_list[index];
     QTextCursor cursor(m_document);
@@ -242,9 +254,9 @@ int Names::take(int index) {
 }
 
 void Names::dismiss() {
-    const int start = m_start;
+    if (m_start >= 0)
+        m_dismissed = m_start;
     close();
-    m_dismissed = start;
 }
 
 void Names::close() {
