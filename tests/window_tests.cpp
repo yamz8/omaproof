@@ -473,7 +473,7 @@ private slots:
         QVERIFY(write(file, QByteArray("short\n").repeated(200)));
         withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *editor) {
             const auto line = [&] { return backend.lineOf(editor->property("cursorPosition").toInt()); };
-            auto *flick = editor->parent()->parent();
+            auto *flick = window->findChild<QObject *>("editorFlick");
             QTest::keyClick(window, Qt::Key_Home, Qt::ControlModifier);
             QTest::keyClick(window, Qt::Key_PageDown);
             const int page = line();
@@ -535,6 +535,256 @@ private slots:
             QTest::keyClick(window, Qt::Key_Escape);
             type(window, "abc");
             QCOMPARE(editor->property("text").toString(), QString("abc"));
+        });
+    }
+
+    void namesAreSuggested() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean");
+        QVERIFY(write(file, "exact "));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *editor) {
+            Names &names = *backend.names();
+            QTRY_COMPARE(backend.lean(), QString("ready"));
+            const auto text = [&] { return editor->property("text").toString(); };
+            auto *box = window->findChild<QQuickItem *>("names");
+            QVERIFY(!box->isVisible());
+            // One letter says too little.
+            type(window, "a");
+            QTest::qWait(200);
+            QVERIFY(!names.open());
+            type(window, "l");
+            // Those that begin so, then those with it further in; each once.
+            QTRY_COMPARE(names.list(), (QStringList{"alpha", "alphabet", "Alp", "Deep.alpha", "an_alpha"}));
+            QVERIFY(box->isVisible());
+            QTRY_COMPARE(names.detail(), QString("type of alpha"));
+            // More letters narrow it at once, and fewer widen it again.
+            type(window, "phab");
+            QTRY_COMPARE(names.list(), QStringList{"alphabet"});
+            QTest::keyClick(window, Qt::Key_Backspace);
+            QTRY_COMPARE(names.list().size(), 4);
+            // Return ends the line, with what was typed.
+            QTest::keyClick(window, Qt::Key_Return);
+            QCOMPARE(text(), QString("exact alpha\n"));
+            QTRY_VERIFY(!names.open());
+            // Tab takes the first, and the list doesn't come back for it.
+            type(window, "alphab");
+            QTRY_VERIFY(names.open());
+            QTest::keyClick(window, Qt::Key_Tab);
+            QCOMPARE(text(), QString("exact alpha\nalphabet"));
+            QCOMPARE(editor->property("cursorPosition").toInt(), 20);
+            QTest::qWait(200);
+            QVERIFY(!names.open());
+            // One gone to with the arrows is taken with Return as well.
+            type(window, " al");
+            QTRY_COMPARE(names.list().size(), 5);
+            QTest::keyClick(window, Qt::Key_Down);
+            QTest::keyClick(window, Qt::Key_Down);
+            QTest::keyClick(window, Qt::Key_Up);
+            QCOMPARE(names.index(), 1);
+            QTRY_COMPARE(names.detail(), QString("type of alphabet"));
+            QTest::keyClick(window, Qt::Key_Return);
+            QCOMPARE(text(), QString("exact alpha\nalphabet alphabet"));
+            QTest::keyClick(window, Qt::Key_Z, Qt::ControlModifier);
+            QCOMPARE(text(), QString("exact alpha\nalphabet al"));
+            // Escape is an answer for this word, and the next one is another.
+            type(window, " al");
+            QTRY_VERIFY(names.open());
+            QTest::keyClick(window, Qt::Key_Escape);
+            type(window, "p");
+            QTest::qWait(200);
+            QVERIFY(!names.open());
+            type(window, " x.");
+            QTRY_COMPARE(names.list().size(), 6);
+            // The mouse takes one, too.
+            auto *second = item(window->contentItem(), "nameList")->property("currentItem").value<QQuickItem *>();
+            QVERIFY(second);
+            QTest::mouseClick(window, Qt::LeftButton, {}, second->mapToScene({20, 5}).toPoint());
+            QVERIFY2(text().endsWith(" x.Alp"), qPrintable(text()));
+            QVERIFY(editor->property("activeFocus").toBool());
+            // Moving away closes it.
+            type(window, " al");
+            QTRY_VERIFY(names.open());
+            QTest::keyClick(window, Qt::Key_Left);
+            QTRY_VERIFY(!names.open());
+        });
+    }
+
+    void namesStayAwayWhereOneIsMadeUp() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean");
+        QVERIFY(write(file, "theorem "));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *editor) {
+            Names &names = *backend.names();
+            QTRY_COMPARE(backend.lean(), QString("ready"));
+            type(window, "alp");
+            QTest::qWait(300);
+            QVERIFY(!names.open());
+            // Unless they are asked for, which goes for no letters as well.
+            QTest::keyClick(window, Qt::Key_Space, Qt::ControlModifier);
+            QTRY_COMPARE(names.list().size(), 5);
+            QTest::keyClick(window, Qt::Key_Escape);
+            type(window, " ");
+            QTest::keyClick(window, Qt::Key_Space, Qt::ControlModifier);
+            QTRY_COMPARE(names.list().size(), 6);
+            // A symbol's name isn't one of Lean's.
+            QTest::keyClick(window, Qt::Key_Return);
+            type(window, "\\alp");
+            QTest::qWait(200);
+            QVERIFY(!names.open());
+            QTest::keyClick(window, Qt::Key_Tab);
+            QVERIFY2(editor->property("text").toString().endsWith(QString("α")), qPrintable(editor->property("text").toString()));
+            // Nor does a change of the whole text bring the list.
+            backend.replace("exact al");
+            QTest::qWait(200);
+            QVERIFY(!names.open());
+        });
+    }
+
+    void tellsWhatANameIs() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean");
+        QVERIFY(write(file, "exact foo + "));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *editor) {
+            QTRY_COMPARE(backend.lean(), QString("ready"));
+            auto *info = window->findChild<QQuickItem *>("info");
+            // Just after the name is on it.
+            editor->setProperty("cursorPosition", 9);
+            QTest::keyClick(window, Qt::Key_I, Qt::ControlModifier);
+            QTRY_VERIFY(info->isVisible());
+            QCOMPARE(info->property("code").toString(), QString("foo : Type"));
+            QCOMPARE(info->property("at").toInt(), 6);
+            QVERIFY(info->property("prose").toString().contains("&amp; &lt;b&gt;words"));
+            QTest::keyClick(window, Qt::Key_Escape);
+            QVERIFY(!info->isVisible());
+            QTest::keyClick(window, Qt::Key_I, Qt::ControlModifier);
+            QTRY_VERIFY(info->isVisible());
+            type(window, "x");
+            QVERIFY(!info->isVisible());
+            // Asked where there is nothing, it says so.
+            QTest::keyClick(window, Qt::Key_End);
+            QTest::keyClick(window, Qt::Key_I, Qt::ControlModifier);
+            QTRY_VERIFY(info->isVisible());
+            QCOMPARE(info->property("prose").toString(), QString("Nothing to show here."));
+            QTest::keyClick(window, Qt::Key_Escape);
+
+            // A mouse at rest asks as well, and leaving puts it away.
+            auto *area = qobject_cast<QQuickItem *>(editor);
+            QRectF box;
+            QMetaObject::invokeMethod(editor, "positionToRectangle", qReturnArg(box), 2);
+            QTest::mouseMove(window, area->mapToScene(box.center()).toPoint());
+            QTest::qWait(50);
+            QTest::mouseMove(window, area->mapToScene(box.center()).toPoint() + QPoint(2, 0));
+            QTRY_VERIFY(info->isVisible());
+            QCOMPARE(info->property("code").toString(), QString("exact : Type"));
+            QTest::mouseMove(window, area->mapToScene(box.center()).toPoint() + QPoint(200, 200));
+            QTRY_VERIFY(!info->isVisible());
+            QTest::qWait(700);
+            QVERIFY(!info->isVisible());
+        });
+    }
+
+    void typingIsUndoneByTheWord() {
+        QTemporaryDir data;
+        withWindow(data.filePath("Scratch.lean"), FAKE_LEAN, [&](QQuickWindow *window, Backend &backend, QObject *editor) {
+            const auto text = [&] { return editor->property("text").toString(); };
+            backend.replace("");
+            type(window, "one two  three");
+            for (const char *left : {"one two ", "one ", ""}) {
+                QTest::keyClick(window, Qt::Key_Z, Qt::ControlModifier);
+                QCOMPARE(text(), QString(left));
+            }
+            for (int i = 0; i < 4; ++i)
+                QTest::keyClick(window, Qt::Key_Z, Qt::ControlModifier | Qt::ShiftModifier);
+            QCOMPARE(text(), QString("one two  three"));
+        });
+    }
+
+    void aNarrowWindowStacksItsPanes() {
+        QTemporaryDir data;
+        withWindow(data.filePath("Scratch.lean"), FAKE_LEAN, [&](QQuickWindow *window, Backend &, QObject *) {
+            auto *panes = window->findChild<QQuickItem *>("panes"), *proof = window->findChild<QQuickItem *>("proof");
+            const auto from = [&] { return proof->mapToScene({0, 0}); };
+            QVERIFY(from().x() > window->width() / 2.0 && from().y() < 5);
+            window->resize(600, 900);
+            QTRY_VERIFY(from().x() < 5 && from().y() > 400);
+            QCOMPARE(int(proof->width()), 600);
+            QVERIFY(proof->height() > 300);
+            // A small one has no height to give away.
+            window->resize(640, 420);
+            QTRY_VERIFY(!panes->property("stacked").toBool() && from().y() < 5);
+            QVERIFY(proof->width() > 200);
+        });
+    }
+
+    void unsolvedGoalsAreShownOnce() {
+        QTemporaryDir data;
+        withWindow(data.filePath("Scratch.lean"), FAKE_LEAN, [&](QQuickWindow *window, Backend &, QObject *) {
+            auto *proof = window->findChild<QObject *>("proof");
+            const auto brief = [&](const QString &message, const QStringList &goals) {
+                QVariant shown;
+                QMetaObject::invokeMethod(proof, "brief", qReturnArg(shown), QVariant(message), QVariant(goals));
+                return shown.toString();
+            };
+            const QString message = "unsolved goals\ncase a\n⊢ p\n\ncase b\n⊢ q";
+            QCOMPARE(brief(message, {"case a\n⊢ p", "case b\n⊢ q"}), QString("unsolved goals"));
+            // The cursor is elsewhere, so they are only in the message.
+            QCOMPARE(brief(message, {"case a\n⊢ p"}), message);
+            QCOMPARE(brief(message, {}), message);
+            QCOMPARE(brief("other\n⊢ p", {"⊢ p"}), QString("other\n⊢ p"));
+        });
+    }
+
+    // A long text put in whole is drawn a screenful at a time only when told.
+    void aReloadKeepsTypingFast() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean");
+        QVERIFY(write(file, "short"));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *, Backend &backend, QObject *editor) {
+            backend.replace(QString("theorem x : 1 = 1 := rfl\n").repeated(3000));
+            QVERIFY(qobject_cast<QQuickItem *>(editor)->flags() & QQuickItem::ItemObservesViewport);
+        });
+    }
+
+    // Another width would lay the whole text out again, at every letter.
+    void typingInTheLongestLineKeepsTheWidth() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean");
+        QVERIFY(write(file, QByteArray(150, 'x') + QByteArray("\nshort").repeated(100)));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *window, Backend &, QObject *editor) {
+            auto *area = qobject_cast<QQuickItem *>(editor);
+            auto *flick = window->findChild<QQuickItem *>("editorFlick");
+            QTest::keyClick(window, Qt::Key_Home, Qt::ControlModifier);
+            QTRY_COMPARE(flick->property("contentY").toReal(), 0.0);
+            QTest::keyClick(window, Qt::Key_End);
+            QVERIFY(flick->property("contentX").toReal() > 100);
+            QSignalSpy widened(area, &QQuickItem::widthChanged);
+            type(window, "yyyyyyyyyyyyyyyyyyyy");
+            QVERIFY(widened.size() <= 1);
+            // The cursor stays on screen, and so it does in the last line.
+            const auto shown = [&] {
+                const QPointF at = area->mapToItem(flick, editor->property("cursorRectangle").toRectF().center());
+                return QRectF(0, 0, flick->width(), flick->height()).contains(at);
+            };
+            QVERIFY(shown());
+            QTest::keyClick(window, Qt::Key_End, Qt::ControlModifier);
+            QVERIFY(shown());
+            QCOMPARE(flick->property("contentX").toReal(), 0.0);
+            QCOMPARE(flick->property("contentY").toReal(), flick->property("contentHeight").toReal() - flick->height());
+        });
+    }
+
+    // Lean's offer is for the text it had, whose places have moved.
+    void aLateSuggestionIsLeftAlone() {
+        QTemporaryDir data;
+        const QString file = data.filePath("Scratch.lean");
+        QVERIFY(write(file, "tardy\nmany?"));
+        withWindow(file, FAKE_LEAN, [&](QQuickWindow *, Backend &backend, QObject *editor) {
+            QSignalSpy checked(&backend, &Backend::messagesChanged);
+            QTRY_VERIFY(!checked.isEmpty());
+            QMetaObject::invokeMethod(editor, "insert", Q_ARG(int, 6), Q_ARG(QString, "a\n"));
+            QTest::qWait(60);
+            QCOMPARE(backend.suggestionOn(3), -1);
+            QTRY_COMPARE(backend.suggestionOn(3), 0);
         });
     }
 

@@ -7,6 +7,7 @@
 #include <QtTest>
 
 #include "abbreviations.h"
+#include "prose.h"
 #include "highlighter.h"
 #include "scratch.h"
 
@@ -100,6 +101,18 @@ private slots:
         QVERIFY(typist.abbreviations.finish());
         QCOMPARE(typist.document.toPlainText(), QString("a →"));
         QVERIFY(!typist.abbreviations.finish());
+    }
+
+    void documentationIsShownAsTextOnly() {
+        const auto [code, prose] = splitInfo("```lean\nNat : Type\n```\n***\nThe *numbers*, `a < b`.\n\n- one\n- [two](http://x)\n\n"
+                                             "![pic](http://y/z.png) <img src=\"http://y\">\n```lean\n  x\n```\n***\n*import Init*");
+        QCOMPARE(code, QString("Nat : Type"));
+        QVERIFY2(prose.contains("a &lt; b") && prose.contains("• one") && prose.contains("• two"), qPrintable(prose));
+        QVERIFY2(!prose.contains("<img") && !prose.contains("http://y/z") && !prose.contains("href") && !prose.contains("Init"), qPrintable(prose));
+        QVERIFY(prose.contains(">  x</span>"));
+        // A tactic has no type, only words.
+        QCOMPARE(splitInfo("Closes `it`.").first, QString());
+        QCOMPARE(splitInfo("").second, QString());
     }
 
     void abbreviationsUndoToWhatWasTyped() {

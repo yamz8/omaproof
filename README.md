@@ -20,18 +20,27 @@ The scratch file is `~/.local/share/omaproof/Scratch.lean`. Text that can't be s
 
 Type a backslash and a name: `\forall` becomes ∀, `\to` becomes →, `\and` becomes ∧. A name turns into its symbol once nothing longer could follow, or at the next character that isn't part of it. The names are those of Lean's VS Code extension. Some of the symbols, such as ℕ, mean something only with Mathlib; plain Lean calls that one `Nat`.
 
+## Names
+
+As you type a name Lean knows, those that continue it appear below, with the type of the chosen one. Tab takes it. Return still ends the line, unless you went to a name with the arrows. The list stays away where you are making up a name of your own; Ctrl+Space brings it anywhere.
+
+Rest the mouse on a name or a tactic, or press Ctrl+I at the cursor, to see what it is.
+
 ## Shortcuts
 
 | Key | Action |
 | --- | --- |
-| Tab | Finish a symbol, or indent |
+| Tab | Finish a symbol, take the suggested name, or indent |
 | Shift+Tab | Outdent |
+| Ctrl+Space | Suggest names |
+| Up / Down | Pick among suggested names; Tab or Return takes it, Escape closes the list |
+| Ctrl+I | Show what is at the cursor: its type and documentation |
 | Ctrl+. | Use what Lean suggests on this line ("Try this") |
 | Ctrl+F | Find; symbols can be written by name there too |
 | F3 / Shift+F3 | Next / previous match |
 | Page Up / Page Down | Move a screenful |
 | F8 / Shift+F8 | Next / previous message |
-| Alt+Up / Alt+Down | Scroll the goals |
+| Alt+Up / Alt+Down | Scroll the goals, or what Ctrl+I shows |
 | F6 | Go to the buttons, when there are any |
 | Ctrl+/ | Comment or uncomment |
 | Ctrl+Z / Ctrl+Shift+Z | Undo / redo |

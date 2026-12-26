@@ -11,6 +11,7 @@
 #include "abbreviations.h"
 #include "leanserver.h"
 #include "messagemodel.h"
+#include "names.h"
 #include "scratch.h"
 #include "theme.h"
 
@@ -34,6 +35,7 @@ class Backend : public QObject {
     Q_PROPERTY(QStringList goals READ goals NOTIFY goalsChanged)
     Q_PROPERTY(QString expected READ expected NOTIFY goalsChanged)
     Q_PROPERTY(MessageModel *messages READ messages CONSTANT)
+    Q_PROPERTY(Names *names READ names CONSTANT)
     Q_PROPERTY(int errors READ errors NOTIFY messagesChanged)
     Q_PROPERTY(int warnings READ warnings NOTIFY messagesChanged)
     // "", "changed" (someone else wrote the file), "nottext" (it isn't UTF-8),
@@ -60,6 +62,7 @@ public:
     QStringList goals() const { return m_goals.goals; }
     QString expected() const { return m_goals.expected; }
     MessageModel *messages() { return &m_messages; }
+    Names *names() { return &m_names; }
     int errors() const { return m_messages.count(1); }
     int warnings() const { return m_messages.count(2); }
     QString saveProblem() const { return m_saveProblem; }
@@ -104,6 +107,9 @@ public:
     Q_INVOKABLE int messageStart(int row) const { return m_messages.start(row); }
     // The first message on a line, or -1.
     Q_INVOKABLE int messageOn(int line) const { return m_messages.on(line); }
+    Q_INVOKABLE void askNames();
+    // What the name or the tactic there is; `informed` has the answer.
+    Q_INVOKABLE void askInfo(int position);
     // Makes an edit Lean suggests; where the cursor goes, or -1.
     Q_INVOKABLE int useSuggestion(int row, int suggestion) { return m_messages.use(row, suggestion); }
     Q_INVOKABLE int suggestionOn(int line) const { return m_messages.offerOn(line); }
@@ -137,6 +143,8 @@ signals:
     void messagesChanged();
     void saveProblemChanged();
     void cursorMoved(int position);
+    // Its type, and what is written about it as HTML; both empty for nothing.
+    void informed(const QString &code, const QString &prose, int position);
 
 private:
     QString text() const;
@@ -158,6 +166,7 @@ private:
     LeanServer m_server;
     LeanServer::Goals m_goals;
     Abbreviations m_abbreviations, m_findAbbreviations;
+    Names m_names{&m_server};
     Highlighter *m_highlighter = nullptr;
     QPointer<QTextDocument> m_document;
     MessageModel m_messages;
@@ -167,7 +176,7 @@ private:
     QString m_asidePath;
     bool m_aside = false, m_restored = false;
     int m_cursor = 0;
-    bool m_waiting = true;
+    bool m_waiting = true, m_typed = false;
     QTimer m_sync, m_save, m_installed, m_late, m_written;
     QFileSystemWatcher m_file;
     QByteArray m_toolchains;

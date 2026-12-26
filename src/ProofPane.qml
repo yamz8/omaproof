@@ -49,6 +49,14 @@ Item {
         return "<p style=\"white-space:pre-wrap;margin:0\">" + lines.join("<br/>") + "</p>"
     }
 
+    // Goals that an error lists as unsolved are not said twice, when they are
+    // the ones above.
+    function brief(message, goals) {
+        const words = text => text.split(/\s+/).filter(word => word !== "").join(" ")
+        const title = "unsolved goals"
+        return goals.length > 0 && message.startsWith(title + "\n") && words(message.slice(title.length)) === words(goals.join("\n")) ? title : message
+    }
+
     component Heading: Label {
         Layout.fillWidth: true
         font.pixelSize: theme.textSize
@@ -235,7 +243,7 @@ Item {
                     Code {
                         objectName: "messageText"
                         textFormat: TextEdit.PlainText
-                        text: card.message
+                        text: pane.brief(card.message, backend.goals)
                         onTapped: pane.messageChosen(card.start)
                     }
                     // One needs no more said than the message does; of several,

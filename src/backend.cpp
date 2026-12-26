@@ -14,6 +14,7 @@
 #include <cerrno>
 
 #include "highlighter.h"
+#include "prose.h"
 
 namespace {
 const QString indentUnit = "  ";
@@ -45,6 +46,13 @@ Backend::Backend(Theme *theme, const QString &file, QObject *parent)
             return;
         m_goals = goals;
         emit goalsChanged();
+    });
+    connect(&m_server, &LeanServer::informed, this, [this](const QString &markdown, int line, int column) {
+        // An edit since then may have moved it.
+        if (!m_document || m_server.text() != text())
+            return;
+        const auto [code, prose] = splitInfo(markdown);
+        emit informed(code, prose, positionAt(line, column));
     });
     connect(&m_abbreviations, &Abbreviations::cursorMoved, this, &Backend::cursorMoved);
     // An install is many changes; look once they pause.
@@ -146,9 +154,11 @@ void Backend::attach(QQuickTextDocument *document) {
     m_document = document->textDocument();
     leftToRight(document);
     m_abbreviations.setDocument(m_document);
+    m_names.setDocument(m_document);
     m_highlighter = new Highlighter(m_document, m_theme);
     connect(m_document, &QTextDocument::contentsChanged, this, [this] {
         m_messages.moved();
+        m_typed = !m_document->isRedoAvailable();
         m_sync.start();
         // Not put off by further typing, or typing without a pause would
         // never be saved.
@@ -206,6 +216,13 @@ void Backend::watchForLean() {
 void Backend::setCursor(int position) {
     m_cursor = position;
     m_abbreviations.setCursor(position);
+    m_names.setCursor(position);
+    // Typing is undone a word at a time: the document adds to its last step
+    // only while it counts as modified.
+    if (m_document && m_typed && position > 1 && m_document->characterAt(position - 1).isSpace()
+        && !m_document->characterAt(position - 2).isSpace())
+        m_document->setModified(false);
+    m_typed = false;
     m_sync.start();
 }
 
@@ -218,6 +235,7 @@ void Backend::sync() {
     if (!m_late.isActive())
         m_late.start();
     m_server.requestGoals(std::max(0, block.blockNumber()), std::max(0, m_cursor - block.position()));
+    m_names.synced();
 }
 
 // The usual reasons in the user's language; the system's own words otherwise.
@@ -444,6 +462,24 @@ QVariantMap Backend::find(const QString &sought, int from, int direction) const 
         index = index == found.size() ? 0 : index;
     }
     return {{"count", found.size()}, {"index", index + 1}, {"start", found[index]}, {"end", found[index] + sought.size()}};
+}
+
+void Backend::askNames() {
+    m_names.ask();
+    sync();
+}
+
+void Backend::askInfo(int position) {
+    if (!m_document)
+        return;
+    m_server.setText(text());
+    // Just after a word is still about it.
+    const auto within = [this](int at) { return !m_document->characterAt(at).isSpace() && m_document->characterAt(at) != QChar::ParagraphSeparator; };
+    const QTextBlock block = m_document->findBlock(position);
+    if (position > block.position() && (!m_document->characterAt(position).isLetterOrNumber()) && within(position - 1)
+        && (!within(position) || m_document->characterAt(position - 1).isLetterOrNumber()))
+        --position;
+    m_server.requestInfo(block.blockNumber(), position - block.position());
 }
 
 int Backend::lineOf(int position) const {

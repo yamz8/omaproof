@@ -102,7 +102,7 @@ void LeanServer::stop(bool wait) {
     m_process = nullptr;
     m_buffer.clear();
     m_errors.clear();
-    m_initializeId = m_goalId = m_termId = -1;
+    m_initializeId = m_goalId = m_termId = m_namesId = m_detailId = m_infoId = -1;
     m_suggestionIds.clear();
 }
 
@@ -202,18 +202,43 @@ void LeanServer::readSuggestions(int line, int column, const QJsonArray &actions
 }
 
 void LeanServer::cancelGoals() {
-    for (int *id : {&m_goalId, &m_termId}) {
-        if (*id >= 0)
-            notify("$/cancelRequest", {{"id", *id}});
-        *id = -1;
-    }
+    cancel(&m_goalId);
+    cancel(&m_termId);
+}
+
+void LeanServer::cancel(int *id) {
+    if (*id >= 0)
+        notify("$/cancelRequest", {{"id", *id}});
+    *id = -1;
+}
+
+QJsonObject LeanServer::at(int line, int column) const {
+    return {{"textDocument", QJsonObject{{"uri", m_uri}}},
+            {"position", QJsonObject{{"line", line}, {"character", column}}}};
+}
+
+void LeanServer::requestNames(int line, int column) {
+    cancel(&m_namesId);
+    if (m_state == State::Ready)
+        m_namesId = request("textDocument/completion", at(line, column));
+}
+
+void LeanServer::requestNameDetail(const Name &name) {
+    cancel(&m_detailId);
+    if (m_state == State::Ready)
+        m_detailId = request("completionItem/resolve", name.item);
+}
+
+void LeanServer::requestInfo(int line, int column) {
+    cancel(&m_infoId);
+    if (m_state == State::Ready)
+        m_infoId = request("textDocument/hover", at(line, column));
 }
 
 void LeanServer::askGoals() {
     cancelGoals();
     m_pending = {};
-    const QJsonObject position{{"textDocument", QJsonObject{{"uri", m_uri}}},
-                               {"position", QJsonObject{{"line", m_line}, {"character", m_column}}}};
+    const QJsonObject position = at(m_line, m_column);
     // Lean answers once it has checked the text as far as the position.
     m_goalId = request("$/lean/plainGoal", position);
     m_termId = request("$/lean/plainTermGoal", position);
@@ -293,6 +318,24 @@ void LeanServer::handle(const QJsonObject &message) {
         } else if (m_suggestionIds.contains(id)) {
             const auto [line, column] = m_suggestionIds.take(id);
             readSuggestions(line, column, message.value("result").toArray());
+        } else if (id == m_namesId) {
+            m_namesId = -1;
+            QList<Name> names;
+            for (const QJsonValue &value : result.value("items").toArray())
+                names << Name{value.toObject().value("label").toString(), value.toObject()};
+            emit named(names, !error.isEmpty() || result.value("isIncomplete").toBool());
+        } else if (id == m_detailId) {
+            m_detailId = -1;
+            QString detail = result.value("detail").toString();
+            // A tactic has no type; the first of what is written about it does.
+            if (detail.isEmpty())
+                detail = result.value("documentation").toObject().value("value").toString().trimmed().section("\n\n", 0, 0).simplified();
+            emit nameDetailed(result.value("label").toString(), detail);
+        } else if (id == m_infoId) {
+            m_infoId = -1;
+            const QJsonObject start = result.value("range").toObject().value("start").toObject();
+            emit informed(result.value("contents").toObject().value("value").toString(),
+                          start.value("line").toInt(), start.value("character").toInt());
         } else if (id == m_goalId || id == m_termId) {
             (id == m_goalId ? m_goalId : m_termId) = -1;
             // The text changed, or Lean started over (an edited import),

@@ -26,7 +26,7 @@ Popup {
     // Large text in a small window doesn't fit, so the list scrolls.
     contentItem: Flickable {
         id: list
-        implicitWidth: rows.implicitWidth
+        implicitWidth: help.Overlay.overlay ? Math.min(rows.implicitWidth, help.Overlay.overlay.width - 64) : rows.implicitWidth
         implicitHeight: Math.min(rows.implicitHeight, help.Overlay.overlay ? help.Overlay.overlay.height - 80 : rows.implicitHeight)
         contentWidth: width
         contentHeight: rows.implicitHeight
@@ -39,6 +39,7 @@ Popup {
 
         ColumnLayout {
             id: rows
+            width: list.width
             spacing: 9
             // A popup is not an Item and doesn't inherit the window's mirroring.
             LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
@@ -49,6 +50,9 @@ Popup {
                     { keys: "\\to  \\forall  \\and", action: qsTr("Write →, ∀ and ∧ by name") },
                     { keys: "Tab", action: qsTr("Finish a symbol, or indent") },
                     { keys: "Shift+Tab", action: qsTr("Outdent") },
+                    { keys: "Ctrl+Space", action: qsTr("Suggest names") },
+                    { keys: "↑ ↓  Tab", action: qsTr("Pick a suggested name") },
+                    { keys: "Ctrl+I", action: qsTr("Show what is at the cursor") },
                     { keys: "Ctrl+.", action: qsTr("Use what Lean suggests") },
                     { keys: "Ctrl+F", action: qsTr("Find") },
                     { keys: "F3  Shift+F3", action: qsTr("Next or previous match") },
@@ -75,10 +79,14 @@ Popup {
                         horizontalAlignment: Text.AlignLeft
                     }
                     Label {
+                        Layout.fillWidth: true
                         text: modelData.action
+                        wrapMode: Text.Wrap
+                        horizontalAlignment: Text.AlignLeft
                         font.pixelSize: theme.textSize + 1
                     }
                 }
             }
-        }    }
+        }
+    }
 }

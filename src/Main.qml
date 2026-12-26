@@ -7,7 +7,7 @@ ApplicationWindow {
     id: win
     width: 1100
     height: 700
-    minimumWidth: 640
+    minimumWidth: 360
     minimumHeight: 420
     visible: true
     title: "Omaproof"
@@ -73,8 +73,10 @@ ApplicationWindow {
     Shortcut { sequence: "F3"; onActivated: find.visible ? find.step(1) : find.open() }
     Shortcut { sequence: "Shift+F3"; onActivated: find.visible ? find.step(-1) : find.open() }
     Shortcut { sequence: "Ctrl+."; onActivated: win.useSuggestion(backend.suggestionOn(editor.currentLine), 0) }
-    Shortcut { sequence: "Alt+Up"; onActivated: proof.scrollGoals(-1) }
-    Shortcut { sequence: "Alt+Down"; onActivated: proof.scrollGoals(1) }
+    Shortcut { sequence: "Alt+Up"; onActivated: editor.infoOpen ? editor.scrollInfo(-1) : proof.scrollGoals(-1) }
+    Shortcut { sequence: "Alt+Down"; onActivated: editor.infoOpen ? editor.scrollInfo(1) : proof.scrollGoals(1) }
+    Shortcut { sequence: "Ctrl+Space"; enabled: editor.code.activeFocus; onActivated: editor.askNames() }
+    Shortcut { sequence: "Ctrl+I"; onActivated: editor.toggleInfo() }
     Shortcut { sequence: "Ctrl+/"; onActivated: backend.toggleComment(editor.code.selectionStart, editor.code.selectionEnd) }
 
     Item {
@@ -144,15 +146,23 @@ ApplicationWindow {
                 }
             }
 
-            RowLayout {
+            // Side by side, or one above the other where that would leave
+            // neither room for a line.
+            GridLayout {
+                id: panes
+                objectName: "panes"
+                readonly property bool stacked: win.width < theme.textSize * 65 && win.height > win.width * 0.75
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                spacing: 0
+                columns: stacked ? 1 : 3
+                columnSpacing: 0
+                rowSpacing: 0
 
                 ColumnLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.preferredWidth: 58
+                    Layout.preferredHeight: 55
                     spacing: 0
                     FindBar {
                         id: find
@@ -168,13 +178,16 @@ ApplicationWindow {
                 }
                 Rectangle {
                     Layout.preferredWidth: 1
-                    Layout.fillHeight: true
+                    Layout.preferredHeight: 1
+                    Layout.fillWidth: panes.stacked
+                    Layout.fillHeight: !panes.stacked
                     color: theme.colors.selection
                 }
                 Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.preferredWidth: 42
+                    Layout.preferredHeight: 45
 
                     ProofPane {
                         id: proof

@@ -1,6 +1,5 @@
 #pragma once
 
-#include <QJsonArray>
 #include <QHash>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -44,6 +43,13 @@ public:
         QString text;
     };
 
+    // A name that could go where the cursor is, with what Lean needs to be
+    // asked more about it.
+    struct Name {
+        QString label;
+        QJsonObject item;
+    };
+
     explicit LeanServer(QObject *parent = nullptr);
     ~LeanServer() override;
 
@@ -55,6 +61,10 @@ public:
     void start(const QString &lean, const QString &file, const QString &text);
     void setText(const QString &text);
     void requestGoals(int line, int column);
+    void requestNames(int line, int column);
+    void requestNameDetail(const Name &name);
+    // What the name or the tactic at a position is.
+    void requestInfo(int line, int column);
 
     // The text Lean's answers are about.
     QString text() const { return m_text; }
@@ -74,6 +84,11 @@ signals:
     // What Lean offers for the message that starts there.
     void suggested(int line, int column, const QList<LeanServer::Suggestion> &suggestions);
     void goalsChanged(const LeanServer::Goals &goals);
+    // `made`: a name is being made up there, or Lean can't tell yet.
+    void named(const QList<LeanServer::Name> &names, bool made);
+    void nameDetailed(const QString &label, const QString &detail);
+    // In Markdown, about the text from the line and column on; empty for nothing.
+    void informed(const QString &markdown, int line, int column);
 
 private:
     // Lets the running server go; `wait` until it has, when the app quits.
@@ -92,6 +107,8 @@ private:
     void readSuggestions(int line, int column, const QJsonArray &actions);
     void askGoals();
     void cancelGoals();
+    void cancel(int *id);
+    QJsonObject at(int line, int column) const;
 
     QProcess *m_process = nullptr;
     State m_state = State::Missing;
@@ -99,7 +116,7 @@ private:
     QByteArray m_buffer, m_errors;
     QString m_uri, m_text;
     int m_version = 0, m_nextId = 0;
-    int m_initializeId = -1, m_goalId = -1, m_termId = -1;
+    int m_initializeId = -1, m_goalId = -1, m_termId = -1, m_namesId = -1, m_detailId = -1, m_infoId = -1;
     // Requests for this version's suggestions and where their messages start,
     // and the messages asked about.
     QHash<int, QPair<int, int>> m_suggestionIds;

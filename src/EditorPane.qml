@@ -22,7 +22,7 @@ Item {
     // change: what a binding should follow is passed as `follow`.
     function lineAt(position, follow) { return backend.lineOf(position) }
     function lineDigits(follow) { return String(backend.lineCount()).length }
-    function rectAt(position, follow) { return area.positionToRectangle(position) }
+    function rectAt(position, follow) { return area.positionToRectangle(Math.min(position, area.length)) }
 
     function severityColor(severity) {
         return severity === 1 ? theme.colors.red : severity === 2 ? theme.colors.yellow : theme.colors.blue
@@ -41,6 +41,37 @@ Item {
         area.cursorPosition = position
         area.forceActiveFocus()
     }
+
+    // A place in the text as it is in the pane.
+    function boxAt(position, follow) {
+        const box = area.positionToRectangle(Math.min(position, area.length))
+        return Qt.rect(flick.x + box.x - flick.contentX, box.y - flick.contentY, box.width, box.height)
+    }
+
+    function takeName(index) {
+        const position = backend.names.take(index)
+        if (position >= 0)
+            area.cursorPosition = position
+        area.forceActiveFocus()
+    }
+    function askNames() {
+        info.visible = false
+        backend.askNames()
+    }
+
+    // What a name is: asked with a key at the cursor, or by resting the mouse on it.
+    property bool infoAsked: false
+    readonly property bool infoOpen: info.visible
+    function toggleInfo() {
+        if (info.visible) {
+            info.visible = false
+            return
+        }
+        backend.names.dismiss()
+        infoAsked = true
+        backend.askInfo(area.cursorPosition)
+    }
+    function scrollInfo(direction) { info.scroll(direction) }
 
     // Another version of the text, keeping the cursor about where it was.
     function replaceText(text) {
@@ -83,6 +114,13 @@ Item {
         function onCursorMoved(position) { area.cursorPosition = position }
         function onMessagesChanged() { pane.revision++ }
         function onFileChanged(text) { pane.replaceText(text) }
+        function onInformed(code, prose, position) {
+            const nothing = code === "" && prose === ""
+            if (nothing && !pane.infoAsked || backend.names.open)
+                return
+            info.at = nothing ? area.cursorPosition : position
+            info.show(code, nothing ? qsTr("Nothing to show here.") : prose)
+        }
     }
 
     FontMetrics {
@@ -137,16 +175,41 @@ Item {
         anchors.right: parent.right
         clip: true
         boundsBehavior: Flickable.StopAtBounds
-        contentWidth: area.implicitWidth
-        contentHeight: area.implicitHeight
+        // A mouse selects; the wheel, the bars and a finger scroll.
+        acceptedButtons: Qt.NoButton
+        contentWidth: area.width
+        contentHeight: area.height
         onContentYChanged: pane.updateLines()
         onHeightChanged: pane.updateLines()
 
         ScrollBar.vertical: ScrollBar {}
         ScrollBar.horizontal: ScrollBar {}
 
-        TextArea.flickable: TextArea {
+        // Keeps the cursor on screen, and after a long line goes back to where
+        // the lines begin once it fits there.
+        function reveal() {
+            const box = area.cursorRectangle
+            const right = box.x + box.width + area.rightPadding, bottom = box.y + box.height + area.bottomPadding
+            if (right <= width)
+                contentX = 0
+            else if (box.x - area.leftPadding < contentX)
+                contentX = box.x - area.leftPadding
+            else if (right > contentX + width)
+                contentX = right - width
+            if (box.y - area.topPadding < contentY)
+                contentY = Math.max(0, box.y - area.topPadding)
+            else if (bottom > contentY + height)
+                contentY = bottom - height
+        }
+
+        // Not TextArea.flickable, which makes the area as wide as the longest
+        // line: another width lays the whole text out again, so that line grows
+        // it by a step at a time rather than by the letter.
+        TextArea {
             id: area
+            readonly property int step: 40 * Math.ceil(metrics.averageCharacterWidth)
+            width: Math.max(flick.width, Math.ceil(implicitWidth / step) * step)
+            height: Math.max(flick.height, implicitHeight)
             objectName: "editor"
             textFormat: TextEdit.PlainText
             wrapMode: TextEdit.NoWrap
@@ -164,14 +227,43 @@ Item {
             bottomPadding: 16
             background: Rectangle { color: "transparent" }
 
-            onCursorPositionChanged: backend.setCursor(cursorPosition)
-            onTextChanged: { backend.leftToRight(textDocument); pane.revision++ }
-            onContentHeightChanged: pane.updateLines()
-            // After a long line, back to where the lines begin once the cursor fits there.
-            onCursorRectangleChanged: {
-                if (flick.contentX > 0 && cursorRectangle.x + cursorRectangle.width + rightPadding <= flick.width)
-                    flick.contentX = 0
+            onCursorPositionChanged: { info.visible = false; backend.setCursor(cursorPosition) }
+            onTextChanged: { info.visible = false; backend.leftToRight(textDocument); pane.revision++ }
+            // A click has its own business, such as the menu.
+            onPressed: { rest.stop(); info.visible = false }
+            onActiveFocusChanged: if (!activeFocus) backend.names.dismiss()
+
+            HoverHandler {
+                id: mouse
+                property point last
+                // The text moves under a mouse that rests, too.
+                onPointChanged: {
+                    const now = point.scenePosition
+                    if (now.x === last.x && now.y === last.y)
+                        return
+                    last = now
+                    rest.restart()
+                }
+                onHoveredChanged: if (!hovered) rest.restart()
             }
+            Timer {
+                id: rest
+                interval: 500
+                onTriggered: {
+                    if (info.hovered || info.visible && pane.infoAsked)
+                        return
+                    info.visible = false
+                    const at = mouse.point.position, position = area.positionAt(at.x, at.y), box = area.positionToRectangle(position)
+                    if (!mouse.hovered || mouse.point.pressedButtons || backend.names.open || area.selectedText !== ""
+                            || at.y > box.y + box.height || Math.abs(at.x - box.x) > metrics.averageCharacterWidth)
+                        return
+                    pane.infoAsked = false
+                    // The letter it is on, rather than the nearest gap between two.
+                    backend.askInfo(position > 0 && at.x < box.x ? position - 1 : position)
+                }
+            }
+            onContentHeightChanged: pane.updateLines()
+            onCursorRectangleChanged: flick.reveal()
 
             Repeater {
                 objectName: "underlines"
@@ -194,7 +286,18 @@ Item {
                 if (area.inputMethodComposing || event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
                     return
                 let position = -1
-                if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+                const names = backend.names
+                if (names.open && (event.key === Qt.Key_Up || event.key === Qt.Key_Down) && !(event.modifiers & Qt.ShiftModifier))
+                    names.move(event.key === Qt.Key_Up ? -1 : 1)
+                else if (names.open && (event.key === Qt.Key_PageUp || event.key === Qt.Key_PageDown) && !(event.modifiers & Qt.ShiftModifier))
+                    names.move(event.key === Qt.Key_PageUp ? -7 : 7)
+                // Return ends the line, unless the user went to a name.
+                else if (names.open && (event.key === Qt.Key_Tab || (names.chosen() && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter))))
+                    position = names.take(names.index)
+                else if (event.key === Qt.Key_Escape) {
+                    names.dismiss()
+                    info.visible = false
+                } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
                     position = backend.newline(area.selectionStart, area.selectionEnd)
                 else if (event.key === Qt.Key_Tab)
                     position = backend.tab(area.selectionStart, area.selectionEnd)
@@ -211,5 +314,17 @@ Item {
                     area.cursorPosition = position
             }
         }
+    }
+
+    InfoCard {
+        id: info
+        objectName: "info"
+        property int at: 0
+        word: pane.boxAt(at, [area.contentHeight, flick.contentX, flick.contentY, visible])
+    }
+    NameList {
+        objectName: "names"
+        word: pane.boxAt(Math.max(0, backend.names.start), [area.contentHeight, flick.contentX, flick.contentY, visible])
+        onTaken: index => pane.takeName(index)
     }
 }

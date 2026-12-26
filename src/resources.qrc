@@ -6,6 +6,8 @@
         <file alias="SetupPage.qml">SetupPage.qml</file>
         <file alias="HelpOverlay.qml">HelpOverlay.qml</file>
         <file alias="FindBar.qml">FindBar.qml</file>
+        <file alias="InfoCard.qml">InfoCard.qml</file>
+        <file alias="NameList.qml">NameList.qml</file>
         <file alias="PlainButton.qml">PlainButton.qml</file>
         <file alias="abbreviations.json">abbreviations.json</file>
         <file alias="omaproof.svg">../share/omaproof.svg</file>

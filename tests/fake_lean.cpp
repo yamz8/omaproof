@@ -7,6 +7,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QThread>
 #include <cstdio>
 #include <iostream>
 #include <string>
@@ -97,6 +98,8 @@ int main() {
                 send({{"id", id}, {"result", QJsonValue()}});
             }
         } else if (method == "textDocument/codeAction") {
+            if (text.contains("tardy"))
+                QThread::msleep(40);
             // Replaces the word and the rest of its line.
             const QJsonObject range = params.value("range").toObject();
             const int line = range.value("start").toObject().value("line").toInt(), from = range.value("start").toObject().value("character").toInt();
@@ -110,6 +113,34 @@ int main() {
             if (code.contains("many?"))
                 actions << action("exact two", from);
             send({{"id", id}, {"result", actions}});
+        } else if (method == "textDocument/completion") {
+            // Whatever was typed, as Lean's own choice is a loose one. In a
+            // theorem's line a name is being made up.
+            const QString line = text.split('\n').value(params.value("position").toObject().value("line").toInt());
+            QJsonArray items;
+            for (const char *name : {"Deep.alpha", "beta", "alphabet", "alpha", "an_alpha", "Alp", "alpha"})
+                items << QJsonObject{{"label", name}, {"data", name}};
+            send({{"id", id}, {"result", QJsonObject{{"isIncomplete", line.contains("theorem")}, {"items", items}}}});
+        } else if (method == "completionItem/resolve") {
+            QJsonObject item = params;
+            if (item.value("label") == "beta")
+                item.insert("documentation", QJsonObject{{"kind", "markdown"}, {"value", "Does it.\n\nAt length."}});
+            else
+                item.insert("detail", "type of " + item.value("data").toString());
+            send({{"id", id}, {"result", item}});
+        } else if (method == "textDocument/hover") {
+            const QJsonObject position = params.value("position").toObject();
+            const int line = position.value("line").toInt(), column = position.value("character").toInt();
+            const QString code = text.split('\n').value(line);
+            int from = column;
+            while (from > 0 && code[from - 1].isLetter())
+                --from;
+            if (column >= code.size() || !code[column].isLetter())
+                send({{"id", id}, {"result", QJsonValue()}});
+            else
+                send({{"id", id}, {"result", QJsonObject{{"range", QJsonObject{{"start", at(line, from)}, {"end", at(line, column + 1)}}},
+                    {"contents", QJsonObject{{"kind", "markdown"}, {"value", "```lean\n" + code.mid(from).section(' ', 0, 0)
+                        + " : Type\n```\n***\nSome `code` & <b>words</b>.\n***\n*import Fake*"}}}}}});
         } else if (method == "$/lean/plainTermGoal") {
             if (text.contains("term"))
                 send({{"id", id}, {"result", QJsonObject{{"goal", "⊢ Nat"}, {"range", QJsonObject{}}}}});
