@@ -1,0 +1,30 @@
+# Maintainer: z8 <108418515+yamz8@users.noreply.github.com>
+
+pkgname=omaproof
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Lean 4 scratchpad with live goals'
+arch=('x86_64' 'aarch64')
+url='https://github.com/yamz8/omaproof'
+license=('MIT' 'Apache-2.0')
+options=('!debug')
+depends=('hicolor-icon-theme' 'qt6-base' 'qt6-declarative' 'qt6-svg' 'qt6-wayland')
+makedepends=('cmake' 'gcc' 'make')
+checkdepends=('ttf-dejavu')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('123566eaff70370f6584e913914f1313b0382d26b79bfaf492cd4a3f75f21a3d')
+
+build() {
+  cd "$srcdir/$pkgname-$pkgver"
+  ./bin/build
+}
+
+check() {
+  cd "$srcdir/$pkgname-$pkgver"
+  ctest --test-dir build --output-on-failure
+}
+
+package() {
+  cd "$srcdir/$pkgname-$pkgver"
+  DESTDIR="$pkgdir" cmake --install build --prefix /usr
+}

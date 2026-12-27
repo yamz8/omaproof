@@ -4,6 +4,18 @@ A scratchpad for Lean proofs, for [Omarchy](https://omarchy.org). Write Lean 4 o
 
 ![Omaproof showing a proof and its two goals](docs/screenshot.png)
 
+## Install
+
+On Omarchy, or Arch Linux with a recent Qt:
+
+```sh
+git clone https://github.com/yamz8/omaproof.git
+cd omaproof/package
+makepkg -si
+```
+
+This builds the latest release, runs its tests, and installs it as a package, so Omaproof appears in the app launcher. To update, run `git pull` and `makepkg -si` there again; `sudo pacman -R omaproof` removes it.
+
 ## Lean
 
 Omaproof needs Lean 4, and shows how to install it when it's missing:

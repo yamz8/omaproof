@@ -1,0 +1,4 @@
+# What makepkg leaves here.
+*
+!.gitignore
+!PKGBUILD
